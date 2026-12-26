@@ -40,14 +40,8 @@
       background: linear-gradient(to top, rgba(2, 6, 23, 0.96) 0%, rgba(15, 23, 42, 0.86) 100%);
       padding: 18px 28px 22px;
     }
-/* Adattamento compatto su smartphone in orizzontale (sia finale che selezione) */
+/* Adattamento compatto della schermata finale su smartphone in orizzontale */
 @media (max-height: 520px), (max-width: 900px) {
-  body, html {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  /* --- 1. Schermata finale (K.O. / Rigioca) --- */
   #screen-ko.story-ending-mode {
     display: flex;
     flex-direction: column;
@@ -55,19 +49,11 @@
     padding: 0;
   }
 
-  #screen-ko.story-ending-mode > * {
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  #screen-ko.story-ending-mode .ko-box,
-  #screen-ko.story-ending-mode .ko-panel,
-  #screen-ko.story-ending-mode .ko-content {
+  #screen-ko.story-ending-mode .ko-card {
     padding: 8px 16px 10px;
     margin: 0;
-    gap: 4px;
     border-radius: 12px 12px 0 0;
-    background: rgba(10, 14, 24, 0.82);
+    background: rgba(10, 14, 24, 0.85);
   }
 
   #screen-ko.story-ending-mode #ko-label {
@@ -94,144 +80,7 @@
     padding: 7px 14px;
     font-size: 0.8rem;
   }
-
-  /* --- 2. Schermata selezione personaggio (compatta, zero scroll) --- */
-  /* Rimosso display: flex !important per non sovrascrivere il display: none quando è nascosta */
-  #screen-select:not(.hidden) {
-    padding: 4px 10px !important;
-    height: 100dvh !important;
-    box-sizing: border-box !important;
-    overflow-y: auto !important;
-  }
-
-  /* Assicura che la schermata iniziale resti opaca e sopra tutto */
-  #screen-title, .title-screen {
-    z-index: 50 !important;
-  }
-
-  header, .top-bar, .select-header {
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
-    margin-bottom: 2px !important;
-  }
-
-  .char-card, .fighter-card, .select-card, .character-panel {
-    padding: 5px 10px !important;
-    gap: 5px !important;
-  }
-
-  .char-info, .fighter-info, .select-details {
-    gap: 2px !important;
-  }
-
-  .char-name, .fighter-name {
-    font-size: 0.95rem !important;
-    line-height: 1.1 !important;
-    margin: 0 !important;
-  }
-
-  .char-role, .char-desc, .char-passive {
-    font-size: 0.65rem !important;
-    line-height: 1.1 !important;
-    padding: 2px 6px !important;
-    margin: 0 !important;
-  }
-
-  .stat-row, .stats {
-    gap: 1px !important;
-    font-size: 0.65rem !important;
-    margin: 0 !important;
-  }
-
-  .moves-grid, .combo-list {
-    gap: 2px !important;
-  }
-
-  .move-item, .combo-item {
-    padding: 2px 5px !important;
-    font-size: 0.62rem !important;
-    line-height: 1.1 !important;
-  }
-
-  button#btn-select-char, .btn-select, .select-btn {
-    padding: 4px 10px !important;
-    font-size: 0.75rem !important;
-    margin-top: 2px !important;
-  }
 }
-
-  /* --- 2. Schermata iniziale e selezione personaggio --- */
-  #screen-select {
-    padding: 6px 10px;
-    height: 100dvh;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto; /* permette di scorrere se lo schermo è molto basso */
-  }
-
-  #screen-select header,
-  #screen-select .select-header {
-    padding: 4px 0;
-    margin-bottom: 4px;
-  }
-
-  #screen-select .char-card,
-  #screen-select .fighter-card {
-    padding: 8px;
-    gap: 8px;
-  }
-
-  #screen-select .stats,
-  #screen-select .moves-grid {
-    gap: 4px;
-    font-size: 0.72rem;
-  }
-
-  #screen-select button,
-  #screen-select .btn-confirm,
-  #screen-select .select-actions {
-    padding: 6px 12px;
-    font-size: 0.8rem;
-  }
-}
-
-  /* Riduce altezza della fascia scura in basso */
-  #screen-ko.story-ending-mode .ko-box,
-  #screen-ko.story-ending-mode .ko-panel,
-  #screen-ko.story-ending-mode .ko-content {
-    padding: 8px 16px 10px;
-    margin: 0;
-    gap: 4px;
-    border-radius: 12px 12px 0 0;
-    background: rgba(10, 14, 24, 0.82);
-  }
-
-  #screen-ko.story-ending-mode #ko-label {
-    font-size: 0.72rem;
-    margin: 0;
-    letter-spacing: 1px;
-  }
-
-  #screen-ko.story-ending-mode #ko-winner {
-    font-size: 1.15rem;
-    line-height: 1.1;
-    margin: 0;
-  }
-
-  #screen-ko.story-ending-mode #ko-quote {
-    font-size: 0.75rem;
-    line-height: 1.25;
-    margin: 2px 0 6px;
-    max-width: 92%;
-  }
-
-  #screen-ko.story-ending-mode button,
-  #screen-ko.story-ending-mode #btn-ko-next {
-    padding: 7px 14px;
-    font-size: 0.8rem;
-  }
-}17:40 26/12/2026
     #arcade-shell {
       position: relative;
       width: 100vw;
@@ -981,6 +830,15 @@
       .hp-shell { height: 14px; }
       #hud-timer { font-size: 17px; padding: 2px 9px; }
       .hud-center-btns { margin-top: 2px; gap: 3px; }
+      #stage-frame {
+        height: 100%;
+        width: auto;
+        max-width: 100%;
+        max-height: 100dvh;
+      }
+      canvas {
+        object-fit: contain;
+      }
     }
   </style>
 </head>
