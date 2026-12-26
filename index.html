@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+  <link rel="manifest" href="manifest.json">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SÒCC'MEL KOMBAT - Resa dei conti a Palazzo d'Accursio</title>
@@ -39,6 +40,56 @@
       background: linear-gradient(to top, rgba(2, 6, 23, 0.96) 0%, rgba(15, 23, 42, 0.86) 100%);
       padding: 18px 28px 22px;
     }
+    /* Adattamento compatto della schermata finale su smartphone in orizzontale */
+@media (max-height: 520px), (max-width: 900px) {
+  #screen-ko.story-ending-mode {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0;
+  }
+
+  #screen-ko.story-ending-mode > * {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Riduce altezza della fascia scura in basso */
+  #screen-ko.story-ending-mode .ko-box,
+  #screen-ko.story-ending-mode .ko-panel,
+  #screen-ko.story-ending-mode .ko-content {
+    padding: 8px 16px 10px;
+    margin: 0;
+    gap: 4px;
+    border-radius: 12px 12px 0 0;
+    background: rgba(10, 14, 24, 0.82);
+  }
+
+  #screen-ko.story-ending-mode #ko-label {
+    font-size: 0.72rem;
+    margin: 0;
+    letter-spacing: 1px;
+  }
+
+  #screen-ko.story-ending-mode #ko-winner {
+    font-size: 1.15rem;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  #screen-ko.story-ending-mode #ko-quote {
+    font-size: 0.75rem;
+    line-height: 1.25;
+    margin: 2px 0 6px;
+    max-width: 92%;
+  }
+
+  #screen-ko.story-ending-mode button,
+  #screen-ko.story-ending-mode #btn-ko-next {
+    padding: 7px 14px;
+    font-size: 0.8rem;
+  }
+}17:40 26/12/2026
     #arcade-shell {
       position: relative;
       width: 100vw;
