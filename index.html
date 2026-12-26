@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SÒCC'MEL KOMBAT - Resa dei conti a Palazzo d'Accursio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #f8fafc;
+      touch-action: manipulation;
+    }
+    #screen-ko.story-ending-mode {
+      padding: 0;
+      align-items: flex-end;
+      background-color: #020617;
+      background-size: cover;
+      background-position: center;
+    }
+    #screen-ko.story-ending-mode .ko-card {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 20px 20px 0 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.96) 0%, rgba(15, 23, 42, 0.86) 100%);
+      padding: 18px 28px 22px;
+    }
+    #arcade-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(6px, env(safe-area-inset-right))
+        max(6px, env(safe-area-inset-bottom))
+        max(6px, env(safe-area-inset-left));
+    }
+
+    #stage-frame {
+      position: relative;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #090d16;
+      border: 3px solid #000;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #090d16;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Loading Overlay */
+    #screen-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      padding: 20px;
+      text-align: center;
+    }
+    .load-bar-shell {
+      width: min(360px, 80%);
+      height: 18px;
+      background: #020617;
+      border: 3px solid #000;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 4px 0 #000;
+    }
+    #load-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #fb7185);
+      transition: width 0.15s linear;
+    }
+
+    /* Buttons */
+    .ui-btn {
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: 2px solid #000;
+      box-shadow: 0 4px 0 #000;
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .ui-btn:hover { filter: brightness(1.08); }
+    .ui-btn:active, .ui-btn.is-down {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #000;
+    }
+
+    .btn-cyan { background: #22d3ee; color: #020617; }
+    .btn-rose { background: #f43f5e; color: #ffffff; }
+    .btn-slate { background: #1e293b; color: #fda4af; }
+    .btn-emerald { background: #34d399; color: #020617; }
+    .btn-muted { background: #334155; color: #f8fafc; }
+    .btn-amber { background: #fbbf24; color: #020617; }
+    .btn-white { background: #ffffff; color: #020617; }
+    .btn-purple { background: #a855f7; color: #ffffff; }
+
+    /* Title / Opening Screen */
+    #screen-title {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      text-align: center;
+      background:
+        radial-gradient(circle at center, rgba(185, 28, 28, 0.42) 0%, rgba(15, 23, 42, 0.94) 68%, #020617 100%);
+    }
+    .title-eyebrow {
+      font-size: clamp(11px, 1.5vw, 14px);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #fbbf24;
+      border-radius: 999px;
+      padding: 4px 16px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(42px, 8.2vw, 96px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: #fbbf24;
+      text-transform: uppercase;
+      text-shadow: 0 6px 0 #991b1b, 0 12px 0 #000, 0 18px 34px rgba(0, 0, 0, 0.85);
+    }
+    .hero-subtitle {
+      margin: 4px 0 10px 0;
+      font-size: clamp(16px, 2.5vw, 28px);
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.03em;
+      text-shadow: 0 3px 0 #000;
+    }
+    #btn-press-start {
+      font-size: clamp(18px, 2.6vw, 26px);
+      padding: 14px 48px;
+      border-radius: 16px;
+      border-width: 3px;
+      animation: startPulse 1s ease-in-out infinite alternate;
+    }
+    @keyframes startPulse {
+      from { transform: scale(1); filter: brightness(1); }
+      to { transform: scale(1.05); filter: brightness(1.14); }
+    }
+    .title-hint {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    /* Mode Select Screen */
+    #screen-mode {
+      position: absolute;
+      inset: 0;
+      z-index: 33;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      text-align: center;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      width: min(980px, 100%);
+    }
+    .mode-card {
+      background: rgba(15, 23, 42, 0.94);
+      border: 3px solid #334155;
+      border-radius: 20px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 0 #000;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .mode-card:hover { transform: translateY(-4px); }
+    .mode-card.card-arcade { border-color: #fbbf24; }
+    .mode-card.card-dip { border-color: #a855f7; }
+    .mode-card.card-sindaco { border-color: #22d3ee; }
+    .mode-tag {
+      display: inline-block;
+      align-self: center;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid #000;
+    }
+    .mode-title {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 900;
+      line-height: 1.05;
+    }
+    .mode-desc {
+      margin: 0;
+      font-size: clamp(11.5px, 1.25vw, 13.5px);
+      line-height: 1.4;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .mode-seq {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    /* HUD */
+    #hud-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 10px 14px;
+      pointer-events: none;
+    }
+    .hud-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hud-side { flex: 1; min-width: 0; }
+    .hud-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding: 0 2px;
+      gap: 6px;
+    }
+    .hud-name {
+      font-weight: 900;
+      font-size: clamp(13px, 2vw, 22px);
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hud-rounds { display: flex; align-items: center; gap: 4px; }
+    .round-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      border: 2px solid #000;
+      background: #1e293b;
+    }
+    .round-dot.won {
+      background: #facc15;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.8);
+    }
+    .hud-tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid #000;
+    }
+    .hp-shell {
+      position: relative;
+      height: 20px;
+      background: rgba(2, 6, 23, 0.9);
+      border: 2px solid #000;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 3px 0 #000;
+    }
+    .hp-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      transition: width 0.08s linear;
+    }
+    .hp-p1 { left: 0; background: linear-gradient(90deg, #fbbf24, #a3e635, #34d399); }
+    .hp-p2 { right: 0; background: linear-gradient(270deg, #fbbf24, #a3e635, #34d399); }
+    .hp-trail-p1 { left: 0; background: rgba(220, 38, 38, 0.9); transition: width 0.45s ease; }
+    .hp-trail-p2 { right: 0; background: rgba(220, 38, 38, 0.9); transition: width 0.45s ease; }
+
+    .bars-mini-row { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+    .ex-row { display: flex; align-items: center; gap: 5px; }
+    .ex-row-rev { flex-direction: row-reverse; }
+    .ex-label {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      min-width: 32px;
+      text-align: center;
+    }
+    .ex-shell {
+      flex: 1;
+      height: 8px;
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid #000;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ex-fill-p1 { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #fde047); }
+    .ex-fill-p2 { height: 100%; width: 0%; margin-left: auto; background: linear-gradient(270deg, #fb7185, #fde047); }
+    .paz-fill-p1 { height: 100%; width: 100%; background: linear-gradient(90deg, #f97316, #38bdf8); }
+    .paz-fill-p2 { height: 100%; width: 100%; margin-left: auto; background: linear-gradient(270deg, #f97316, #38bdf8); }
+
+    .hud-center { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    #hud-timer {
+      font-weight: 900;
+      font-size: clamp(20px, 3vw, 34px);
+      color: #fcd34d;
+      background: rgba(2, 6, 23, 0.95);
+      border: 2px solid #000;
+      border-radius: 12px;
+      padding: 4px 12px;
+      line-height: 1;
+      box-shadow: 0 3px 0 #000;
+    }
+    #hud-stage-badge {
+      font-size: 9px;
+      font-weight: 900;
+      color: #fde68a;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #fbbf24;
+      border-radius: 6px;
+      padding: 1px 6px;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+    .hud-center-btns { display: flex; gap: 4px; margin-top: 4px; pointer-events: auto; }
+
+    .ex-ready-pulse { animation: exPulse 0.55s ease-in-out infinite alternate; }
+    @keyframes exPulse {
+      from { filter: brightness(1); box-shadow: 0 0 6px #facc15; }
+      to { filter: brightness(1.3); box-shadow: 0 0 18px #f97316, 0 0 4px #fff; }
+    }
+
+    /* Touch controls */
+    #touch-controls {
+      position: absolute;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      z-index: 25;
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      display: none;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    #touch-controls.left-handed { flex-direction: row-reverse; }
+    @media (hover: none) and (pointer: coarse), (max-width: 920px) {
+      #touch-controls { display: flex; }
+    }
+    .touch-group { display: flex; align-items: flex-end; gap: 8px; pointer-events: auto; touch-action: none; }
+    .touch-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 20px;
+      border: 2px solid #000;
+      box-shadow: 0 3px 0 #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .touch-btn.is-down { transform: translateY(2px) scale(0.95); filter: brightness(1.25); }
+    .touch-icon-btn {
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+    }
+    .touch-super-btn { width: 66px; height: 66px; }
+    .touch-icon-btn img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+    /* Select Screen (Carousel Layout) */
+    #screen-select {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      overflow: hidden;
+    }
+    .select-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .game-title {
+      margin: 0;
+      font-weight: 900;
+      font-size: clamp(20px, 2.8vw, 32px);
+      color: #fbbf24;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .game-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fb7185;
+    }
+    .controls-hint { margin: 2px 0 0 0; font-size: 11px; color: #cbd5e1; font-weight: 600; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    #carousel-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0;
+    }
+    .nav-arrow {
+      width: 50px;
+      height: 100px;
+      border-radius: 16px;
+      border: 3px solid #000;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fbbf24;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-arrow:active { transform: translateY(3px); box-shadow: 0 2px 0 #000; }
+
+    #showcase-card {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 0.9fr 1.2fr;
+      gap: 18px;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 3px solid #334155;
+      border-radius: 20px;
+      box-shadow: 0 8px 0 #000;
+      overflow: hidden;
+    }
+    .showcase-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.7) 0%, rgba(2, 6, 23, 0.92) 100%);
+      border: 2px solid #1e293b;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 0;
+      padding: 10px;
+    }
+    .showcase-visual img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .showcase-fallback {
+      width: 110px;
+      height: 110px;
+      border-radius: 999px;
+      border: 4px solid #000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 48px;
+      color: #fff;
+    }
+    .showcase-badges { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; z-index: 2; }
+    .sel-tag {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 2px solid #000;
+      box-shadow: 0 2px 0 #000;
+    }
+
+    .showcase-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      gap: 8px;
+      padding: 2px;
+      overflow-y: auto;
+    }
+    .info-header { display: flex; flex-direction: column; gap: 4px; }
+    .info-name {
+      margin: 0;
+      font-size: clamp(26px, 3.6vw, 44px);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+    }
+    .info-role {
+      font-size: clamp(12px, 1.3vw, 15px);
+      font-weight: 800;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .info-passive {
+      font-size: clamp(11px, 1.15vw, 13px);
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(2, 6, 23, 0.72);
+      border-left: 4px solid #fbbf24;
+      padding: 5px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+    .info-bio {
+      font-size: clamp(12px, 1.15vw, 14px);
+      line-height: 1.4;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 2px solid #1e293b;
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .stat-row { display: flex; flex-direction: column; gap: 3px; }
+    .stat-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(11px, 1.1vw, 13px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .stat-track {
+      height: 15px;
+      background: #0f172a;
+      border: 2px solid #000;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stat-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .combos-box { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .combo-chip {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .combo-keys { display: flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 900; }
+    .k-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 5px;
+      border: 1px solid #000;
+      font-size: 10px;
+      font-weight: 900;
+      color: #020617;
+    }
+    .k-p { background: #38bdf8; }
+    .k-k { background: #fb7185; color: #fff; }
+    .k-j { background: #fde047; }
+    .combo-label { font-size: 10px; font-weight: 800; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .info-footer { display: flex; flex-direction: column; gap: 6px; }
+    .dots-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 2px; }
+    .dot-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid #000;
+      background: #334155;
+      cursor: pointer;
+      padding: 0;
+    }
+    .dot-btn.active { width: 28px; background: #fbbf24; }
+
+    .select-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #000;
+      border-radius: 16px;
+      padding: 7px 12px;
+      box-shadow: 0 4px 0 #000;
+    }
+    .matchup-pill {
+      font-size: 12px;
+      font-weight: 900;
+      background: #020617;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .picker-group { display: flex; align-items: center; gap: 6px; }
+    .picker-group label { font-size: 11px; font-weight: 900; color: #fcd34d; text-transform: uppercase; }
+    .select-input {
+      background: #020617;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    #btn-start-fight { font-size: 17px; padding: 7px 24px; }
+
+    /* Pause, K.O. & Story Ending Modals */
+    #screen-pause, #screen-ko {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+    }
+    .ko-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 3px solid #000;
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+      padding: 24px 28px;
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+    }
+    .ko-label { font-size: 20px; font-weight: 900; color: #fb7185; letter-spacing: 0.06em; }
+    #ko-winner { margin: 4px 0 8px 0; font-size: clamp(28px, 4.5vw, 42px); font-weight: 900; color: #fcd34d; line-height: 1.05; }
+    #ko-quote { margin: 0 0 16px 0; font-size: 14px; color: #e2e8f0; font-style: italic; font-weight: 600; line-height: 1.45; }
+    .ko-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+    #rotate-msg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0f172a;
+      color: #fbbf24;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-size: 20px;
+    }
+    #rotate-msg div { font-size: 64px; margin-bottom: 12px; }
+    @media screen and (orientation: portrait) and (max-width: 900px) {
+      #rotate-msg { display: flex; }
+    }
+
+    /* Compact Landscape Smartphone */
+    @media screen and (max-height: 500px) and (orientation: landscape) {
+      #screen-mode { padding: 10px; gap: 8px; }
+      .mode-card { padding: 10px; gap: 6px; border-radius: 12px; }
+      .mode-desc { font-size: 10px; }
+      #screen-select { padding: 5px 8px; gap: 2px; }
+      .controls-hint, .game-subtitle, .dots-row { display: none; }
+      .game-title { font-size: 14px; }
+      .ui-btn { padding: 3px 7px; font-size: 10px; }
+      #carousel-stage { margin: 2px 0; gap: 5px; }
+      .nav-arrow { width: 30px; height: 64px; font-size: 16px; border-radius: 10px; }
+      #showcase-card { grid-template-columns: 0.72fr 1.28fr; padding: 5px 8px; gap: 8px; border-radius: 12px; }
+      .showcase-visual { padding: 4px; }
+      .showcase-info { gap: 3px; }
+      .info-name { font-size: 15px; }
+      .info-role { font-size: 9px; }
+      .info-passive { font-size: 9px; padding: 2px 6px; }
+      .info-bio { font-size: 9.5px; line-height: 1.2; padding: 4px 6px; }
+      .stats-list { padding: 4px 7px; gap: 3px; border-radius: 8px; border-width: 1px; }
+      .stat-meta { font-size: 8px; }
+      .stat-track { height: 6px; border-width: 1px; }
+      .combos-box { gap: 3px; }
+      .combo-chip { padding: 2px 5px; }
+      .combo-label { font-size: 8.5px; }
+      .k-badge { min-width: 14px; height: 14px; font-size: 8px; }
+      #btn-assign-fighter { padding: 4px 8px !important; font-size: 10px !important; }
+      .select-footer { padding: 3px 7px; border-radius: 10px; flex-wrap: nowrap; }
+      .matchup-pill { display: none; }
+      .select-input { padding: 2px 4px; font-size: 9.5px; max-width: 112px; }
+      #btn-start-fight { font-size: 11px; padding: 4px 10px; }
+
+      .touch-btn { width: clamp(46px, 14dvh, 56px); height: clamp(46px, 14dvh, 56px); font-size: 18px; border-radius: 12px; opacity: 0.9; }
+      .touch-icon-btn { width: clamp(48px, 15dvh, 58px); height: clamp(48px, 15dvh, 58px); }
+      .touch-super-btn { width: clamp(52px, 16dvh, 62px); height: clamp(52px, 16dvh, 62px); }
+      #hud-overlay { padding: 5px 8px; }
+      .hp-shell { height: 14px; }
+      #hud-timer { font-size: 17px; padding: 2px 9px; }
+      .hud-center-btns { margin-top: 2px; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="arcade-shell">
+    <div id="stage-frame">
+      <!-- Preloader -->
+      <div id="screen-loading">
+        <h1 class="game-title">SÒCC'MEL KOMBAT</h1>
+        <p style="margin:0;color:#cbd5e1;font-weight:700;font-size:13px" id="load-status">Protocollazione risorse in corso...</p>
+        <div class="load-bar-shell"><div id="load-bar-fill"></div></div>
+      </div>
+
+      <!-- Canvas -->
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- IN-GAME HUD -->
+      <div id="hud-overlay" class="hidden">
+        <div class="hud-row">
+          <div class="hud-side">
+            <div class="hud-name-row">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                <span id="hud-p1-name" class="hud-name" style="color:#67e8f9">IL DG</span>
+                <div class="hud-rounds"><span id="p1-r1" class="round-dot"></span><span id="p1-r2" class="round-dot"></span></div>
+              </div>
+              <span class="hud-tag" style="background:#22d3ee;color:#020617">P1</span>
+            </div>
+            <div class="hp-shell">
+              <div id="hud-p1-hp-trail" class="hp-fill hp-trail-p1"></div>
+              <div id="hud-p1-hp" class="hp-fill hp-p1"></div>
+            </div>
+            <div class="bars-mini-row">
+              <div class="ex-row"><span id="hud-p1-ex-label" class="ex-label">EX</span><div class="ex-shell"><div id="hud-p1-ex" class="ex-fill-p1"></div></div></div>
+              <div class="ex-row"><span class="ex-label" style="color:#7dd3fc">PAZ</span><div class="ex-shell"><div id="hud-p1-paz" class="paz-fill-p1"></div></div></div>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div id="hud-timer">99</div>
+            <div id="hud-stage-badge" class="hidden">TAPPA 1/3</div>
+            <div class="hud-center-btns">
+              <button type="button" onclick="togglePause()" class="ui-btn btn-amber" style="padding:3px 7px;font-size:10px">PAUSA</button>
+              <button type="button" onclick="returnToMenu()" class="ui-btn btn-white" style="padding:3px 7px;font-size:10px">MENU</button>
+              <button type="button" onclick="toggleAudio()" class="audio-toggle-btn ui-btn btn-emerald" style="padding:3px 7px;font-size:10px">AUDIO</button>
+            </div>
+          </div>
+
+          <div class="hud-side">
+            <div class="hud-name-row">
+              <span class="hud-tag" style="background:#f43f5e;color:#fff">CPU</span>
+              <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                <div class="hud-rounds"><span id="p2-r1" class="round-dot"></span><span id="p2-r2" class="round-dot"></span></div>
+                <span id="hud-p2-name" class="hud-name" style="color:#fda4af">IL SINDACO</span>
+              </div>
+            </div>
+            <div class="hp-shell">
+              <div id="hud-p2-hp-trail" class="hp-fill hp-trail-p2"></div>
+              <div id="hud-p2-hp" class="hp-fill hp-p2"></div>
+            </div>
+            <div class="bars-mini-row">
+              <div class="ex-row ex-row-rev"><span id="hud-p2-ex-label" class="ex-label">EX</span><div class="ex-shell"><div id="hud-p2-ex" class="ex-fill-p2"></div></div></div>
+              <div class="ex-row ex-row-rev"><span class="ex-label" style="color:#7dd3fc">PAZ</span><div class="ex-shell"><div id="hud-p2-paz" class="paz-fill-p2"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE TOUCH CONTROLS -->
+      <div id="touch-controls">
+        <div id="dpad-group" class="touch-group">
+          <button data-ctrl="left" type="button" class="touch-btn" style="background:#0f172a;color:#fff">◄</button>
+          <button data-ctrl="up" type="button" class="touch-btn" style="background:#0f172a;color:#67e8f9">▲</button>
+          <button data-ctrl="right" type="button" class="touch-btn" style="background:#0f172a;color:#fff">►</button>
+        </div>
+        <div id="actions-group" class="touch-group">
+          <button data-ctrl="punch" type="button" class="touch-btn touch-icon-btn" aria-label="Pugno"><img src="assets/btn_punch.png" alt="P" /></button>
+          <button data-ctrl="kick" type="button" class="touch-btn touch-icon-btn" aria-label="Calcio"><img src="assets/btn_kick.png" alt="K" /></button>
+          <button data-ctrl="block" type="button" class="touch-btn touch-icon-btn" aria-label="Parata"><img src="assets/btn_block.png" alt="B" /></button>
+          <button id="touch-ex-btn" data-ctrl="special" type="button" class="touch-btn touch-icon-btn touch-super-btn" aria-label="Super"><img src="assets/btn_super.png" alt="S" /></button>
+        </div>
+      </div>
+
+      <!-- OPENING TITLE SCREEN -->
+      <div id="screen-title" class="hidden">
+        <div class="title-eyebrow">Comune di Bologna · Edizione Satirica</div>
+        <h1 class="hero-title">SÒCC'MEL<br>KOMBAT</h1>
+        <p class="hero-subtitle">Resa dei conti a Palazzo d'Accursio</p>
+        <button id="btn-press-start" type="button" onclick="enterModeSelectFromTitle()" class="ui-btn btn-amber">PREMI START</button>
+        <div class="title-hint">Attiva l'audio e scegli la modalità di gioco</div>
+      </div>
+
+      <!-- MODE SELECT SCREEN -->
+      <div id="screen-mode" class="hidden">
+        <div>
+          <h2 class="game-title">SCEGLI LA MODALITÀ</h2>
+          <p class="game-subtitle">Come vuoi conquistare Palazzo d'Accursio?</p>
+        </div>
+        <div class="mode-grid">
+          <div class="mode-card card-arcade">
+            <span class="mode-tag" style="background:#fbbf24;color:#020617">SCONTRO LIBERO</span>
+            <h3 class="mode-title" style="color:#fbbf24">ARCADE</h3>
+            <p class="mode-desc">Scegli liberamente il tuo combattente, l'avversario, il livello della CPU e l'arena di Bologna.</p>
+            <div class="mode-seq">Tutti e 7 i personaggi disponibili</div>
+            <button type="button" onclick="openCharacterSelect()" class="ui-btn btn-amber" style="width:100%;font-size:14px;padding:10px">SCEGLI PERSONAGGI</button>
+          </div>
+          <div class="mode-card card-dip">
+            <span class="mode-tag" style="background:#a855f7;color:#fff">STORIA 1</span>
+            <h3 class="mode-title" style="color:#d8b4fe">IL DIPENDENTE</h3>
+            <p class="mode-desc">Vesti i panni del delegato R.S.U. Incognito e scala i vertici comunali a colpi di trattative e scioperi.</p>
+            <div class="mode-seq">DG → Vicesindaca → Sindaco</div>
+            <button type="button" onclick="startStoryMode('dipendente')" class="ui-btn btn-purple" style="width:100%;font-size:14px;padding:10px">GIOCA STORIA</button>
+          </div>
+          <div class="mode-card card-sindaco">
+            <span class="mode-tag" style="background:#22d3ee;color:#020617">STORIA 2</span>
+            <h3 class="mode-title" style="color:#67e8f9">IL SINDACO</h3>
+            <p class="mode-desc">Difendi la fascia tricolore e la Città 30 respingendo l'assalto dei tre pretendenti alle elezioni.</p>
+            <div class="mode-seq">Prodi → Favia → Gualmini</div>
+            <button type="button" onclick="startStoryMode('sindaco')" class="ui-btn btn-cyan" style="width:100%;font-size:14px;padding:10px">GIOCA STORIA</button>
+          </div>
+        </div>
+        <button type="button" onclick="toggleAudio()" class="audio-toggle-btn ui-btn btn-emerald">AUDIO: ON</button>
+      </div>
+
+      <!-- CHARACTER SELECT SCREEN -->
+      <div id="screen-select" class="hidden">
+        <div class="select-header">
+          <div>
+            <h1 class="game-title">SÒCC'MEL KOMBAT</h1>
+            <p class="game-subtitle">Modalità Arcade · Selezione Personaggi</p>
+            <p class="controls-hint">
+              <strong>A/D</strong>: Muovi · <strong>W/↑</strong>: Salta · <strong>S/↓</strong>: Para · <strong>J/Z</strong>: Pugno (P) · <strong>K/X</strong>: Calcio (K) · <strong style="color:#fcd34d">U/Spazio</strong>: Super · <strong>P/Esc</strong>: Pausa
+            </p>
+          </div>
+          <div class="header-actions">
+            <button type="button" onclick="openModeSelect()" class="ui-btn btn-white">MODALITÀ</button>
+            <button id="btn-pick-mode-p1" type="button" onclick="setPickMode('p1')" class="ui-btn btn-cyan">1. SCEGLI P1</button>
+            <button id="btn-pick-mode-cpu" type="button" onclick="setPickMode('cpu')" class="ui-btn btn-slate">2. SCEGLI CPU</button>
+            <button id="btn-handed" type="button" onclick="toggleLeftHanded()" class="ui-btn btn-muted">MANCINO: NO</button>
+            <button type="button" onclick="toggleAudio()" class="audio-toggle-btn ui-btn btn-emerald">AUDIO: ON</button>
+          </div>
+        </div>
+
+        <div id="carousel-stage">
+          <button type="button" class="nav-arrow" onclick="shiftCarousel(-1)" aria-label="Precedente">◄</button>
+          <div id="showcase-card">
+            <div class="showcase-visual">
+              <div id="showcase-badges" class="showcase-badges"></div>
+              <img id="showcase-img" src="" alt="" />
+              <div id="showcase-fallback" class="showcase-fallback"></div>
+            </div>
+            <div class="showcase-info">
+              <div class="info-header">
+                <h2 id="info-name" class="info-name">IL DG</h2>
+                <div id="info-role" class="info-role">Direttore Generale</div>
+                <div id="info-passive" class="info-passive"></div>
+                <div id="info-bio" class="info-bio"></div>
+              </div>
+              <div class="stats-list">
+                <div class="stat-row">
+                  <div class="stat-meta"><span style="color:#f87171">FORZA POLITICA</span><span id="val-forza" style="color:#fca5a5">9/10</span></div>
+                  <div class="stat-track"><div id="bar-forza" class="stat-fill" style="background:linear-gradient(90deg,#ef4444,#fb923c)"></div></div>
+                </div>
+                <div class="stat-row">
+                  <div class="stat-meta"><span style="color:#38bdf8">AGILITÀ MENTALE</span><span id="val-agilita" style="color:#7dd3fc">5/10</span></div>
+                  <div class="stat-track"><div id="bar-agilita" class="stat-fill" style="background:linear-gradient(90deg,#0ea5e9,#22d3ee)"></div></div>
+                </div>
+                <div class="stat-row">
+                  <div class="stat-meta"><span style="color:#34d399">CONSENSO VITALE</span><span id="val-consenso" style="color:#6ee7b7">9/10</span></div>
+                  <div class="stat-track"><div id="bar-consenso" class="stat-fill" style="background:linear-gradient(90deg,#10b981,#a3e635)"></div></div>
+                </div>
+                <div class="stat-row">
+                  <div class="stat-meta"><span style="color:#fbbf24">SUPER ARROGANZA</span><span id="val-arroganza" style="color:#fde68a">8/10</span></div>
+                  <div class="stat-track"><div id="bar-arroganza" class="stat-fill" style="background:linear-gradient(90deg,#f59e0b,#c084fc)"></div></div>
+                </div>
+              </div>
+              <div id="combos-box" class="combos-box"></div>
+              <div class="info-footer">
+                <button id="btn-assign-fighter" type="button" onclick="assignCurrentFighter()" class="ui-btn btn-cyan" style="width:100%;font-size:13px;padding:7px 12px">SELEZIONA COME P1</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="nav-arrow" onclick="shiftCarousel(1)" aria-label="Successivo">►</button>
+        </div>
+
+        <div id="carousel-dots" class="dots-row"></div>
+
+        <div class="select-footer">
+          <div id="matchup-pill" class="matchup-pill"></div>
+          <div class="picker-group">
+            <label for="diff-select">CPU LEVEL:</label>
+            <select id="diff-select" class="select-input" onchange="cpuDifficulty=this.value">
+              <option value="stagista">Stagista</option>
+              <option value="funzionario" selected>Funzionario</option>
+              <option value="dirigente">Dirigente</option>
+            </select>
+          </div>
+          <div class="picker-group">
+            <label for="arena-select">Arena:</label>
+            <select id="arena-select" class="select-input" onchange="chosenArenaId=this.value">
+              <option value="dg">Piazza Maggiore (Il DG)</option>
+              <option value="sindaco">Sala del Consiglio (Il Sindaco)</option>
+              <option value="vicesindaca">Piazza Verdi Night (Vicesindaca)</option>
+              <option value="dipendente">Liber Paradisus (Dipendente X)</option>
+              <option value="prodi">Centro Costa (Luca Prodi)</option>
+              <option value="favia">Assemblea Legislativa (Favia)</option>
+              <option value="gualmini">La Settima Luna (Gualmini)</option>
+            </select>
+          </div>
+          <button id="btn-start-fight" type="button" onclick="startMatchFromMenu()" class="ui-btn btn-amber">FIGHT!</button>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="screen-pause" class="hidden">
+        <div class="ko-card">
+          <div class="ko-label" style="color:#fbbf24">PAUSA</div>
+          <p style="margin:8px 0 20px;color:#cbd5e1;font-size:14px">Sospensione dei lavori d'aula</p>
+          <div class="ko-actions">
+            <button type="button" onclick="togglePause()" class="ui-btn btn-emerald" style="font-size:14px;padding:10px 22px">RIPRENDI</button>
+            <button type="button" onclick="returnToMenu()" class="ui-btn btn-cyan" style="font-size:14px;padding:10px 22px">MODALITÀ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- K.O. / STORY ENDING OVERLAY -->
+      <div id="screen-ko" class="hidden">
+        <div class="ko-card">
+          <div id="ko-label" class="ko-label">K.O.!</div>
+          <h2 id="ko-winner">IL DG VINCE!</h2>
+          <p id="ko-quote">"SALARIO DA FAME!"</p>
+          <div class="ko-actions">
+            <button id="btn-ko-next" type="button" onclick="onKoNextClick()" class="ui-btn btn-emerald" style="font-size:14px;padding:10px 22px">RIVINCITA</button>
+            <button type="button" onclick="returnToMenu()" class="ui-btn btn-cyan" style="font-size:14px;padding:10px 22px">MODALITÀ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ROSTER, COMBO PERSONALIZZATE, PASSIVE & FINALI STORIA
+    // =========================================================================
+    const ROSTER = [
+      {
+        id: 'dg',
+        name: 'IL DG',
+        role: 'Direttore Generale',
+        stageLabel: 'Piazza Maggiore, Bologna',
+        arena: 'assets/arena_dg.jpg',
+        color: '#f87171',
+        accent: '#b91c1c',
+        stats: { forza: 9, agilita: 5, consenso: 9, arroganza: 8 },
+        hp: 118, power: 13, speed: 5.5, blockFactor: 0.18, exGainMult: 1.12, widthScale: 1.05,
+        passive: 'Passiva: +25% danni se il nemico è sotto il 35% di energia.',
+        bio: 'Armato di forbici giganti e timbro di ferro, misura la produttività in centesimi di secondo e sogna un Comune senza ferie, straordinari o smart working.',
+        combos: {
+          ppk: 'TAGLIO NETTO!',
+          kpk: 'DELIBERA ESECUTIVA!',
+          ppp: 'RAFFICA DI TIMBRI!',
+          air: 'FORBICIATA AEREA!'
+        },
+        superName: 'TAGLIO DELLA PRODUTTIVITÀ',
+        quote: 'SALARIO DA FAME!',
+        storyEnding: 'COMUNICAZIONE UFFICIALE: il DG ha ottimizzato Palazzo d\'Accursio al 100%. I dipendenti sono stati sostituiti da un unico foglio Excel senza pausa caffè.'
+      },
+      {
+        id: 'sindaco',
+        name: 'IL SINDACO',
+        role: 'Primo Cittadino',
+        stageLabel: 'Sala del Consiglio Comunale',
+        arena: 'assets/arena_sindaco.jpg',
+        color: '#38bdf8',
+        accent: '#0284c7',
+        stats: { forza: 8, agilita: 6, consenso: 8, arroganza: 9 },
+        hp: 112, power: 12, speed: 6.0, blockFactor: 0.19, exGainMult: 1.22, widthScale: 1.0,
+        passive: 'Passiva: recupera +3 HP ad ogni parata riuscita.',
+        bio: 'Difende la fascia tricolore e il limite dei 30 km/h a colpi di transenne. Trasforma ogni cantiere del tram in un\'opera d\'arte destinata a durare più del mandato.',
+        combos: {
+          ppk: 'LIMITE 30!',
+          kpk: 'DEVIAZIONE TRAM!',
+          ppp: 'CONFERENZA STAMPA!',
+          air: 'TRANSENNA VOLANTE!'
+        },
+        superName: 'LINEA ROSSA (CANTIERE TRAM)',
+        quote: 'BOLOGNA CITTÀ 30!',
+        storyEnding: 'MANDATO BLINDATO: respinti tutti i pretendenti, l\'intera area metropolitana passa ai 15 km/h e il primo tram viene inaugurato direttamente dal pronipote dell\'assessore.'
+      },
+      {
+        id: 'vicesindaca',
+        name: 'LA VICESINDACA',
+        role: 'Economia della Notte',
+        stageLabel: 'Piazza Verdi "Night Edition"',
+        arena: 'assets/arena_vicesindaca.jpg',
+        color: '#c084fc',
+        accent: '#7e22ce',
+        stats: { forza: 6, agilita: 10, consenso: 6, arroganza: 8 },
+        hp: 98, power: 10, speed: 7.5, blockFactor: 0.25, exGainMult: 1.15, widthScale: 0.96,
+        passive: 'Passiva: attacchi più rapidi e recupero più veloce.',
+        bio: 'Ex DJ e voce della notte, combatte il baccano universitario con il progetto Nottambula e gli street host. Ai residenti risponde con un questionario partecipativo.',
+        combos: {
+          ppk: 'ASCOLTO ATTIVO!',
+          kpk: 'ZONA ROSSA NOTTURNA!',
+          ppp: 'QUESTIONARIO RAPIDO!',
+          air: 'BEAT IN VOLO!'
+        },
+        superName: 'NOTTAMBULA!',
+        quote: 'MEDIAZIONE EMPATICA E STREET HOST!',
+        storyEnding: 'NOTTE ETERNA: Piazza Verdi ottiene la certificazione UNESCO come discoteca a cielo aperto. Il silenzio è stato rinviato al prossimo tavolo di ascolto.'
+      },
+      {
+        id: 'dipendente',
+        name: 'IL DIPENDENTE X',
+        role: 'Delegato R.S.U. Incognito',
+        stageLabel: 'Piazza Liber Paradisus',
+        arena: 'assets/arena_dipendente.jpg',
+        color: '#fbbf24',
+        accent: '#b45309',
+        stats: { forza: 7, agilita: 8, consenso: 8, arroganza: 10 },
+        hp: 108, power: 11, speed: 6.7, blockFactor: 0.16, exGainMult: 1.38, widthScale: 1.0,
+        passive: 'Passiva: carica EX rapida e +40% danno alla Pazienza nemica.',
+        bio: 'Nessuno conosce il suo volto né il suo numero di matricola. Protetto dal sacchetto di carta e dal Tavolo Sindacale, sciopera prima che inizino le trattative.',
+        combos: {
+          ppk: 'PRATICA EVASA!',
+          kpk: 'CONTRODEDUZIONE!',
+          ppp: 'SCIOPERO BIANCO!',
+          air: 'ASSEMBLEA VOLANTE!'
+        },
+        superName: 'SCIOPERO GENERALE!',
+        quote: 'TRATTATIVA SUBITO!',
+        storyEnding: 'VITTORIA R.S.U.: proclamato lo sciopero generale a oltranza con aumento dei buoni pasto, smart working integrale e cialde gratis in tutti gli uffici.'
+      },
+      {
+        id: 'prodi',
+        name: 'LUCA PRODI',
+        role: 'Il Civico Popolare',
+        stageLabel: 'Centro Costa, Bologna',
+        arena: 'assets/arena_prodi.jpg',
+        color: '#22c55e',
+        accent: '#1e3a8a',
+        stats: { forza: 7, agilita: 7, consenso: 9, arroganza: 6 },
+        hp: 116, power: 11, speed: 6.0, blockFactor: 0.14, exGainMult: 1.24, widthScale: 1.0,
+        passive: 'Passiva: parata di ferro e recupero rapido della Pazienza.',
+        bio: 'Guida l\'alleanza civica tra Prospettiva Comune, Bologna Respira e L\'Altra Bologna. In alternativa all\'amministrazione Lepore, scende in campo con la Costituzione in mano, otto impegni programmatici e la promessa di riportare cittadini e Consiglio comunale al centro delle decisioni.',
+        combos: {
+          ppk: 'DIRITTO ALLA CASA!',
+          kpk: 'TRASPARENZA SU HERA!',
+          ppp: 'GLI OTTO PUNTI!',
+          air: 'BOLOGNA RESPIRA!'
+        },
+        superName: 'ALLEANZA CIVICA E POPOLARE!',
+        quote: 'INSIEME POSSIAMO!',
+        storyEnding: '22 DICEMBRE, LA SVOLTA: l\'alleanza civica conquista Palazzo d\'Accursio. Otto punti, tre liste e una Costituzione. Il Consiglio comunale torna protagonista, i cittadini vengono finalmente ascoltati e Bologna respira. Almeno fino alla prossima delibera.'
+      },
+      {
+        id: 'favia',
+        name: 'GIOVANNI FAVIA',
+        role: 'Il Dissidente',
+        stageLabel: 'Assemblea Legislativa ER',
+        arena: 'assets/arena_favia.jpg',
+        color: '#ef4444',
+        accent: '#1e293b',
+        stats: { forza: 7, agilita: 9, consenso: 7, arroganza: 8 },
+        hp: 102, power: 12, speed: 6.9, blockFactor: 0.18, exGainMult: 1.28, widthScale: 1.0,
+        passive: 'Passiva (Fuori Onda): sotto il 40% di energia guadagna +20% di velocità.',
+        bio: 'Combattente del retroscena e della rottura con il sistema che aveva contribuito a costruire. Tra il celebre fuori onda del 2012, l\'attivismo civico e le battaglie in piazza, entra sul ring con il cavo del microfono come frusta e la luce rossa REC sempre accesa.',
+        combos: {
+          ppk: 'IL FUORI ONDA!',
+          kpk: 'RETROSCENA!',
+          ppp: 'DEMOCRAZIA DAL BASSO!',
+          air: 'MICROFONO APERTO!'
+        },
+        superName: 'FUORI ONDA!',
+        quote: 'La luce rossa è sempre accesa!',
+        storyEnding: 'SCONTRO CHIUSO: mentre tutti pensavano fosse finita la diretta, Favia tira fuori l\'ultima registrazione. Retroscena svelato, sistema nel panico e Palazzo d\'Accursio costretto ad ascoltare. Anche fuori onda.'
+      },
+      {
+        id: 'gualmini',
+        name: 'ELISABETTA GUALMINI',
+        role: 'La Riformista',
+        stageLabel: 'La Settima Luna, Via San Valentino',
+        arena: 'assets/arena_gualmini.jpg',
+        color: '#2563eb',
+        accent: '#1e3a8a',
+        stats: { forza: 6, agilita: 8, consenso: 8, arroganza: 5 },
+        hp: 110, power: 10, speed: 6.5, blockFactor: 0.15, exGainMult: 1.22, widthScale: 1.0,
+        passive: 'Passiva (Davide contro Golia): infligge +15% di danni contro gli avversari con più HP.',
+        bio: 'Si presenta come alternativa pragmatica per ricucire una città divisa. Con giacca blu elettrico, fionda in legno scuro e munizioni tematiche (Casa, Sicurezza, Decoro), combatte la sfida Davide contro Golia per Palazzo d\'Accursio.',
+        combos: {
+          ppk: 'SASSATA RAPIDA!',
+          kpk: 'RICUCIRE LA CITTÀ!',
+          ppp: 'TRIPLO IMPATTO!',
+          air: 'TRAIETTORIA TATTICA!'
+        },
+        superName: 'DAVIDE CONTRO GOLIA!',
+        quote: 'Pragmatismo e concretezza!',
+        storyEnding: 'LA SFIDA È VINTA: la fionda ha colpito nel segno. Abbattuto il gigante della burocrazia e delle divisioni, Elisabetta Gualmini entra a Palazzo d\'Accursio con pragmatismo, un sassolino alla volta. Bologna è ricucita.'
+      }
+    ];
+
+    const DIFFICULTY = {
+      stagista:    { reactionMin: 22, reactionMax: 32, atkCooldown: 55, blockChance: 0.28, jumpChance: 0.005, superChance: 0.08, speedMult: 0.64 },
+      funzionario: { reactionMin: 14, reactionMax: 22, atkCooldown: 38, blockChance: 0.45, jumpChance: 0.009, superChance: 0.18, speedMult: 0.80 },
+      dirigente:   { reactionMin: 8,  reactionMax: 14, atkCooldown: 24, blockChance: 0.62, jumpChance: 0.014, superChance: 0.30, speedMult: 0.95 }
+    };
+
+    const LW = 1280;
+    const LH = 720;
+    const GROUND_Y = 635;
+    const GRAVITY = 0.88;
+    const SPRITE_H = 360;
+    const FRAME_TIME = 1000 / 60;
+    const KO_EDGE_MARGIN = 180;
+    const KO_MIN_SEPARATION = 320;
+    const SUPER_REACH = 310;
+
+    let carouselIdx = 0;
+    let selP1 = 'dipendente';
+    let selCPU = 'dg';
+    let pickMode = 'p1';
+    let chosenArenaId = 'dg';
+    let cpuDifficulty = 'funzionario';
+    let audioEnabled = true;
+    let leftHanded = false;
+
+    let storyMode = false;
+    let storyModeType = 'dipendente';
+    let storyQueue = [];
+    let storyStageIdx = 0;
+
+    let running = false;
+    let paused = false;
+    let matchOver = false;
+    let roundOver = false;
+    let roundNum = 1;
+    let p1Wins = 0;
+    let p2Wins = 0;
+    let countdownFrames = 0;
+    let lastCountdownNum = -1;
+    let nextRoundTimer = 0;
+    let koWinner = null;
+    let koLoser = null;
+    let koModalTimer = 0;
+
+    let timer = 99;
+    let timerFrames = 0;
+    let lastTs = 0;
+    let accumulator = 0;
+    let hitstop = 0;
+    let shakeTimer = 0;
+    let shakeMag = 0;
+    let superBanner = null;
+    let comboFlash = 0;
+    let zoomFactor = 1.0;
+
+    let p1 = null;
+    let p2 = null;
+    let particles = [];
+    let popups = [];
+
+    const input = { left: false, right: false, up: false, block: false };
+
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    const hudOverlay = document.getElementById('hud-overlay');
+    const screenMode = document.getElementById('screen-mode');
+    const screenSelect = document.getElementById('screen-select');
+    const screenPause = document.getElementById('screen-pause');
+    const screenKO = document.getElementById('screen-ko');
+    const screenLoading = document.getElementById('screen-loading');
+
+    // =========================================================================
+    // 2. CANVAS DPI SCALING
+    // =========================================================================
+    function resizeCanvas() {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = LW * dpr;
+      canvas.height = LH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function vibrate(pattern) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. HYBRID AUDIO ENGINE
+    // =========================================================================
+    const USE_WEB_AUDIO = window.location.protocol !== 'file:';
+    const AUDIO_URLS = {
+      opening: 'assets/audio/opening.mp3',
+      intro: 'assets/audio/intro_music.mp3',
+      pugno: 'assets/audio/pugno.mp3',
+      calcio: 'assets/audio/calcio.mp3',
+      super: 'assets/audio/super.mp3',
+      morte: 'assets/audio/morte.mp3'
+    };
+
+    let audioCtx = null;
+    const audioBuffers = {};
+    const htmlAudioPool = {};
+    let musicSource = null;
+    let openingSource = null;
+
+    function createHtmlAudio(src, loop, volume) {
+      try {
+        const a = new Audio(src);
+        a.loop = Boolean(loop);
+        a.volume = volume;
+        a.preload = 'auto';
+        return a;
+      } catch (e) { return null; }
+    }
+
+    function initAudioContext() {
+      if (USE_WEB_AUDIO) {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+      } else if (!htmlAudioPool.intro) {
+        htmlAudioPool.opening = createHtmlAudio(AUDIO_URLS.opening, true, 0.38);
+        htmlAudioPool.intro = createHtmlAudio(AUDIO_URLS.intro, true, 0.32);
+        htmlAudioPool.pugno = createHtmlAudio(AUDIO_URLS.pugno, false, 0.9);
+        htmlAudioPool.calcio = createHtmlAudio(AUDIO_URLS.calcio, false, 0.9);
+        htmlAudioPool.super = createHtmlAudio(AUDIO_URLS.super, false, 1.0);
+        htmlAudioPool.morte = createHtmlAudio(AUDIO_URLS.morte, false, 1.0);
+      }
+    }
+
+    function loadAudioBuffer(name, url) {
+      if (!USE_WEB_AUDIO) return Promise.resolve();
+      return fetch(url)
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(function (buf) {
+          if (!audioCtx) initAudioContext();
+          return audioCtx ? audioCtx.decodeAudioData(buf) : null;
+        })
+        .then(function (decoded) { if (decoded) audioBuffers[name] = decoded; })
+        .catch(function () {});
+    }
+
+    function playSound(name, vol) {
+      if (!audioEnabled) return;
+      if (USE_WEB_AUDIO) {
+        if (!audioCtx || !audioBuffers[name]) return;
+        try {
+          const src = audioCtx.createBufferSource();
+          src.buffer = audioBuffers[name];
+          const gain = audioCtx.createGain();
+          gain.gain.value = vol !== undefined ? vol : 0.9;
+          src.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(0);
+        } catch (e) {}
+      } else {
+        const base = htmlAudioPool[name];
+        if (!base) return;
+        try {
+          const clone = base.cloneNode();
+          clone.volume = vol !== undefined ? vol : base.volume;
+          const p = clone.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (e) {}
+      }
+    }
+
+    function startOpeningMusic() {
+      if (!audioEnabled) return;
+      stopMusic();
+      if (USE_WEB_AUDIO) {
+        if (!audioCtx || !audioBuffers.opening || openingSource) return;
+        try {
+          const src = audioCtx.createBufferSource();
+          src.buffer = audioBuffers.opening;
+          src.loop = true;
+          const gain = audioCtx.createGain();
+          gain.gain.value = 0.38;
+          src.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(0);
+          openingSource = src;
+        } catch (e) {}
+      } else {
+        if (!htmlAudioPool.opening) initAudioContext();
+        const m = htmlAudioPool.opening;
+        if (m) { const p = m.play(); if (p && p.catch) p.catch(function () {}); }
+      }
+    }
+
+    function stopOpeningMusic() {
+      if (USE_WEB_AUDIO) {
+        if (!openingSource) return;
+        try { openingSource.stop(); } catch (e) {}
+        openingSource = null;
+      } else if (htmlAudioPool.opening) {
+        try { htmlAudioPool.opening.pause(); htmlAudioPool.opening.currentTime = 0; } catch (e) {}
+      }
+    }
+
+    function startMusic() {
+      if (!audioEnabled) return;
+      if (USE_WEB_AUDIO) {
+        if (!audioCtx || !audioBuffers.intro || musicSource) return;
+        try {
+          const src = audioCtx.createBufferSource();
+          src.buffer = audioBuffers.intro;
+          src.loop = true;
+          const gain = audioCtx.createGain();
+          gain.gain.value = 0.32;
+          src.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(0);
+          musicSource = src;
+        } catch (e) {}
+      } else {
+        if (!htmlAudioPool.intro) initAudioContext();
+        const m = htmlAudioPool.intro;
+        if (m) { const p = m.play(); if (p && p.catch) p.catch(function () {}); }
+      }
+    }
+
+    function stopMusic() {
+      if (USE_WEB_AUDIO) {
+        if (!musicSource) return;
+        try { musicSource.stop(); } catch (e) {}
+        musicSource = null;
+      } else if (htmlAudioPool.intro) {
+        try { htmlAudioPool.intro.pause(); } catch (e) {}
+      }
+    }
+
+    function updateAudioToggleUI() {
+      document.querySelectorAll('.audio-toggle-btn').forEach(function (btn) {
+        btn.textContent = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+        btn.classList.toggle('btn-emerald', audioEnabled);
+        btn.classList.toggle('btn-muted', !audioEnabled);
+      });
+    }
+
+    function toggleAudio() {
+      initAudioContext();
+      audioEnabled = !audioEnabled;
+      updateAudioToggleUI();
+      if (audioEnabled) {
+        if (running && !paused && !matchOver) startMusic();
+        else if (!running) startOpeningMusic();
+      } else {
+        stopMusic();
+        stopOpeningMusic();
+      }
+    }
+
+    function toggleLeftHanded() {
+      leftHanded = !leftHanded;
+      document.getElementById('touch-controls').classList.toggle('left-handed', leftHanded);
+      document.getElementById('btn-handed').textContent = leftHanded ? 'MANCINO: SÌ' : 'MANCINO: NO';
+    }
+
+    // =========================================================================
+    // 4. PRELOADER
+    // =========================================================================
+    const spriteCache = {};
+    const arenaImages = {};
+    let totalAssets = 0;
+    let loadedAssets = 0;
+
+    function updateLoadBar() {
+      loadedAssets++;
+      const pct = totalAssets > 0 ? Math.min(100, Math.round((loadedAssets / totalAssets) * 100)) : 100;
+      const bar = document.getElementById('load-bar-fill');
+      const txt = document.getElementById('load-status');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = 'Protocollazione risorse: ' + pct + '%';
+    }
+
+    function loadImageSafe(src) {
+      totalAssets++;
+      const entry = { img: new Image(), loaded: false, failed: false };
+      entry.img.onload = function () { entry.loaded = true; updateLoadBar(); };
+      entry.img.onerror = function () { entry.failed = true; updateLoadBar(); };
+      try { entry.img.src = src; } catch (e) { entry.failed = true; updateLoadBar(); }
+      return entry;
+    }
+
+    function preloadAllAssets() {
+      ROSTER.forEach(function (c) {
+        spriteCache[c.id] = {
+          idle: loadImageSafe('assets/' + c.id + '_idle.png'),
+          punch: loadImageSafe('assets/' + c.id + '_punch.png'),
+          kick: loadImageSafe('assets/' + c.id + '_kick.png'),
+          super: loadImageSafe('assets/' + c.id + '_super.png'),
+          block: loadImageSafe('assets/' + c.id + '_block.png'),
+          combo: loadImageSafe('assets/' + c.id + '_combo.png'),
+          ko: loadImageSafe('assets/' + c.id + '_ko.png')
+        };
+        arenaImages[c.id] = loadImageSafe(c.arena);
+      });
+      const endingImages = {
+        dipendente_win: loadImageSafe('assets/ending_dipendente_win.jpg'),
+        dipendente_lose: loadImageSafe('assets/ending_dipendente_lose.jpg'),
+        sindaco_win: loadImageSafe('assets/ending_sindaco_win.jpg'),
+        sindaco_lose: loadImageSafe('assets/ending_sindaco_lose.jpg')
+      };  
+      const fallbackTimeout = setTimeout(finishLoading, 2400);
+      const checkInterval = setInterval(function () {
+        if (loadedAssets >= totalAssets) {
+          clearInterval(checkInterval);
+          clearTimeout(fallbackTimeout);
+          finishLoading();
+        }
+      }, 100);
+    }
+
+    function finishLoading() {
+      if (screenLoading && !screenLoading.classList.contains('hidden')) {
+        screenLoading.classList.add('hidden');
+        document.getElementById('screen-title').classList.remove('hidden');
+      }
+    }
+
+    function enterModeSelectFromTitle() {
+      initAudioContext();
+      if (USE_WEB_AUDIO && !audioBuffers.opening) {
+        loadAudioBuffer('opening', AUDIO_URLS.opening).then(function () {
+          if (!running) startOpeningMusic();
+        });
+      }
+      startOpeningMusic();
+      document.getElementById('screen-title').classList.add('hidden');
+      screenMode.classList.remove('hidden');
+    }
+
+    function openModeSelect() {
+      screenSelect.classList.add('hidden');
+      screenMode.classList.remove('hidden');
+    }
+
+    function openCharacterSelect() {
+      screenMode.classList.add('hidden');
+      screenSelect.classList.remove('hidden');
+      renderCarousel();
+    }
+
+    function getSpriteForState(fighterId, state, isComboFinisher) {
+      const set = spriteCache[fighterId];
+      if (!set) return null;
+      if (isComboFinisher && set.combo && set.combo.loaded) return set.combo;
+      if (state === 'punch' && set.punch && set.punch.loaded) return set.punch;
+      if (state === 'kick' && set.kick && set.kick.loaded) return set.kick;
+      if (state === 'super' && set.super && set.super.loaded) return set.super;
+      if (state === 'block' && set.block && set.block.loaded) return set.block;
+      if ((state === 'ko' || state === 'burnout') && set.ko && set.ko.loaded) return set.ko;
+      if (set.idle && set.idle.loaded) return set.idle;
+      return null;
+    }
+
+    // =========================================================================
+    // 5. CAROUSEL SELECT UI
+    // =========================================================================
+    function setPickMode(mode) { pickMode = mode; updatePickButtons(); renderCarousel(); }
+
+    function updatePickButtons() {
+      const btnP1 = document.getElementById('btn-pick-mode-p1');
+      const btnCPU = document.getElementById('btn-pick-mode-cpu');
+      if (pickMode === 'p1') { btnP1.className = 'ui-btn btn-cyan'; btnCPU.className = 'ui-btn btn-slate'; }
+      else { btnP1.className = 'ui-btn btn-slate'; btnCPU.className = 'ui-btn btn-rose'; }
+    }
+
+    function shiftCarousel(delta) {
+      carouselIdx = (carouselIdx + delta + ROSTER.length) % ROSTER.length;
+      renderCarousel();
+    }
+
+    function assignCurrentFighter() {
+      const c = ROSTER[carouselIdx];
+      if (!c) return;
+      if (pickMode === 'p1') { selP1 = c.id; pickMode = 'cpu'; }
+      else { selCPU = c.id; pickMode = 'p1'; }
+      updatePickButtons();
+      renderCarousel();
+    }
+
+    function renderCarousel() {
+      const c = ROSTER[carouselIdx];
+      if (!c) return;
+      document.getElementById('showcase-card').style.borderColor = c.color;
+
+      const imgEl = document.getElementById('showcase-img');
+      const fbEl = document.getElementById('showcase-fallback');
+      imgEl.style.display = 'block';
+      fbEl.style.display = 'none';
+      fbEl.style.background = c.accent;
+      fbEl.textContent = c.name.charAt(0);
+      imgEl.alt = c.name;
+      imgEl.onerror = function () { imgEl.style.display = 'none'; fbEl.style.display = 'flex'; };
+      imgEl.src = 'assets/' + c.id + '_idle.png';
+
+      let badgeHtml = '';
+      if (selP1 === c.id) badgeHtml += '<span class="sel-tag" style="background:#22d3ee;color:#020617">P1</span>';
+      if (selCPU === c.id) badgeHtml += '<span class="sel-tag" style="background:#f43f5e;color:#fff">CPU</span>';
+      document.getElementById('showcase-badges').innerHTML = badgeHtml;
+
+      document.getElementById('info-name').textContent = c.name;
+      document.getElementById('info-name').style.color = c.color;
+      document.getElementById('info-role').textContent = c.role;
+      document.getElementById('info-passive').textContent = c.passive;
+      document.getElementById('info-bio').textContent = c.bio;
+
+      const s = c.stats;
+      const setBar = function (b, v, val) {
+        document.getElementById(b).style.width = (val * 10) + '%';
+        document.getElementById(v).textContent = val + '/10';
+      };
+      setBar('bar-forza', 'val-forza', s.forza);
+      setBar('bar-agilita', 'val-agilita', s.agilita);
+      setBar('bar-consenso', 'val-consenso', s.consenso);
+      setBar('bar-arroganza', 'val-arroganza', s.arroganza);
+
+      const cb = document.getElementById('combos-box');
+      if (cb && c.combos) {
+        cb.innerHTML =
+          '<div class="combo-chip">' +
+            '<div class="combo-keys"><span class="k-badge k-p">P</span>+<span class="k-badge k-p">P</span>+<span class="k-badge k-k">K</span></div>' +
+            '<div class="combo-label">' + c.combos.ppk + '</div>' +
+          '</div>' +
+          '<div class="combo-chip">' +
+            '<div class="combo-keys"><span class="k-badge k-k">K</span>+<span class="k-badge k-p">P</span>+<span class="k-badge k-k">K</span></div>' +
+            '<div class="combo-label">' + c.combos.kpk + '</div>' +
+          '</div>' +
+          '<div class="combo-chip">' +
+            '<div class="combo-keys"><span class="k-badge k-p">P</span>+<span class="k-badge k-p">P</span>+<span class="k-badge k-p">P</span></div>' +
+            '<div class="combo-label">' + c.combos.ppp + '</div>' +
+          '</div>' +
+          '<div class="combo-chip">' +
+            '<div class="combo-keys"><span class="k-badge k-j">▲</span>+<span class="k-badge k-k">K</span></div>' +
+            '<div class="combo-label">' + c.combos.air + '</div>' +
+          '</div>';
+      }
+
+      const assignBtn = document.getElementById('btn-assign-fighter');
+      if (pickMode === 'p1') { assignBtn.className = 'ui-btn btn-cyan'; assignBtn.textContent = 'SELEZIONA ' + c.name + ' COME P1'; }
+      else { assignBtn.className = 'ui-btn btn-rose'; assignBtn.textContent = 'SELEZIONA ' + c.name + ' COME CPU'; }
+
+      const dots = document.getElementById('carousel-dots');
+      dots.innerHTML = '';
+      ROSTER.forEach(function (item, idx) {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'dot-btn' + (idx === carouselIdx ? ' active' : '');
+        d.onclick = function () { carouselIdx = idx; renderCarousel(); };
+        dots.appendChild(d);
+      });
+
+      const d1 = ROSTER.find(function (x) { return x.id === selP1; }) || ROSTER[0];
+      const d2 = ROSTER.find(function (x) { return x.id === selCPU; }) || ROSTER[1];
+      document.getElementById('matchup-pill').innerHTML =
+        '<span style="color:#67e8f9">' + d1.name + '</span><span style="color:#94a3b8">vs</span><span style="color:#fda4af">' + d2.name + '</span>';
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION, STORY MODE & PAUSE
+    // =========================================================================
+    function tryFullscreenAndLock() {
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen && window.innerWidth < 920) {
+          el.requestFullscreen().then(function () {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(function () {});
+            }
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    function loadCombatAudioIfNeeded() {
+      if (USE_WEB_AUDIO && !audioBuffers.intro) {
+        loadAudioBuffer('intro', AUDIO_URLS.intro).then(function () {
+          if (running && !paused && !matchOver) startMusic();
+        });
+        loadAudioBuffer('pugno', AUDIO_URLS.pugno);
+        loadAudioBuffer('calcio', AUDIO_URLS.calcio);
+        loadAudioBuffer('super', AUDIO_URLS.super);
+        loadAudioBuffer('morte', AUDIO_URLS.morte);
+      }
+    }
+
+    function startMatchFromMenu() {
+      storyMode = false;
+      stopOpeningMusic();
+      initAudioContext();
+      loadCombatAudioIfNeeded();
+      tryFullscreenAndLock();
+
+      chosenArenaId = document.getElementById('arena-select').value;
+      cpuDifficulty = document.getElementById('diff-select').value;
+      document.getElementById('hud-stage-badge').classList.add('hidden');
+      launchFight();
+    }
+
+    function startStoryMode(mode) {
+      storyMode = true;
+      storyModeType = mode || 'dipendente';
+      stopOpeningMusic();
+      initAudioContext();
+      loadCombatAudioIfNeeded();
+      tryFullscreenAndLock();
+
+      if (storyModeType === 'sindaco') {
+        selP1 = 'sindaco';
+        storyQueue = ['prodi', 'favia', 'gualmini'];
+      } else {
+        selP1 = 'dipendente';
+        storyQueue = ['dg', 'vicesindaca', 'sindaco'];
+      }
+      storyStageIdx = 0;
+      applyStoryStage();
+      launchFight();
+    }
+
+    function applyStoryStage() {
+      const diffs = ['stagista', 'funzionario', 'dirigente'];
+      selCPU = storyQueue[storyStageIdx];
+      chosenArenaId = selCPU;
+      cpuDifficulty = diffs[Math.min(storyStageIdx, diffs.length - 1)];
+      const badge = document.getElementById('hud-stage-badge');
+      const label = storyModeType === 'sindaco' ? 'SINDACO ' : 'DIPENDENTE ';
+      badge.textContent = label + (storyStageIdx + 1) + '/' + storyQueue.length;
+      badge.classList.remove('hidden');
+    }
+
+    function launchFight() {
+      screenMode.classList.add('hidden');
+      screenSelect.classList.add('hidden');
+      screenKO.classList.add('hidden');
+      screenPause.classList.add('hidden');
+      hudOverlay.classList.remove('hidden');
+      p1Wins = 0;
+      p2Wins = 0;
+      roundNum = 1;
+      paused = false;
+      matchOver = false;
+      startMusic();
+      startRound();
+    }
+
+    function onKoNextClick() {
+      if (storyMode && koWinner === p1 && storyStageIdx < storyQueue.length - 1) {
+        storyStageIdx++;
+        applyStoryStage();
+        launchFight();
+      } else {
+        rematch();
+      }
+    }
+
+    function rematch() {
+      initAudioContext();
+      launchFight();
+    }
+
+    function returnToMenu() {
+      stopMusic();
+      running = false;
+      paused = false;
+      matchOver = false;
+      roundOver = false;
+      storyMode = false;
+      koWinner = null;
+      koLoser = null;
+      hudOverlay.classList.add('hidden');
+      screenPause.classList.add('hidden');
+      screenKO.classList.add('hidden');
+      screenSelect.classList.add('hidden');
+      screenMode.classList.remove('hidden');
+      startOpeningMusic();
+    }
+
+    function togglePause() {
+      if (!running || matchOver) return;
+      paused = !paused;
+      screenPause.classList.toggle('hidden', !paused);
+      if (paused) stopMusic();
+      else { lastTs = performance.now(); startMusic(); }
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stopMusic();
+        stopOpeningMusic();
+        if (running && !matchOver && !paused) {
+          paused = true;
+          screenPause.classList.remove('hidden');
+        }
+      } else if (running && !matchOver && !paused) {
+        lastTs = performance.now();
+        startMusic();
+      }
+    });
+
+    // =========================================================================
+    // 7. COMBAT ENGINE
+    // =========================================================================
+    function createFighter(data, isP1) {
+      return {
+        data: data,
+        isP1: isP1,
+        x: isP1 ? 330 : 950,
+        y: GROUND_Y,
+        vx: 0,
+        vy: 0,
+        facing: isP1 ? 1 : -1,
+        hp: data.hp,
+        maxHp: data.hp,
+        ex: 50,
+        patience: 100,
+        state: 'idle',
+        stateTimer: 0,
+        superHitDone: false,
+        hitDone: false,
+        comboSeq: [],
+        comboTimer: 0,
+        activeComboName: null,
+        isComboFinisher: false,
+        cpuReactTimer: 0,
+        cpuAtkCooldown: 0,
+        cpuBlockTimer: 0,
+        cpuWantBlock: false,
+        squashX: 1,
+        squashY: 1,
+        animPhase: Math.random() * 6
+      };
+    }
+
+    function startRound() {
+      const d1 = ROSTER.find(function (c) { return c.id === selP1; }) || ROSTER[0];
+      const d2 = ROSTER.find(function (c) { return c.id === selCPU; }) || ROSTER[1];
+      p1 = createFighter(d1, true);
+      p2 = createFighter(d2, false);
+      particles = [];
+      popups = [];
+      superBanner = null;
+      comboFlash = 0;
+      zoomFactor = 1.0;
+      timer = 99;
+      timerFrames = 0;
+      hitstop = 0;
+      shakeTimer = 0;
+      roundOver = false;
+      nextRoundTimer = 0;
+      koWinner = null;
+      koLoser = null;
+      koModalTimer = 0;
+
+      countdownFrames = 185;
+      lastCountdownNum = -1;
+
+      document.getElementById('hud-p1-name').textContent = d1.name;
+      document.getElementById('hud-p2-name').textContent = d2.name;
+      updateRoundDots();
+      updateHUD();
+
+      popups.push({ x: LW / 2, y: 260, text: 'ROUND ' + roundNum, color: '#38bdf8', size: 88, life: 52, maxLife: 52 });
+
+      if (!running) {
+        running = true;
+        lastTs = performance.now();
+        accumulator = 0;
+        requestAnimationFrame(loop);
+      }
+    }
+
+    function updateRoundDots() {
+      document.getElementById('p1-r1').classList.toggle('won', p1Wins >= 1);
+      document.getElementById('p1-r2').classList.toggle('won', p1Wins >= 2);
+      document.getElementById('p2-r1').classList.toggle('won', p2Wins >= 1);
+      document.getElementById('p2-r2').classList.toggle('won', p2Wins >= 2);
+    }
+
+    function spawnBurst(x, y, color, count, speed) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 2 + Math.random() * speed;
+        particles.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, size: 4 + Math.random() * 7, color: color, life: 24 + Math.random() * 18, maxLife: 42 });
+      }
+    }
+
+    function tryJump(f) {
+      if (!f || countdownFrames > 0 || roundOver || matchOver) return;
+      if (f.y >= GROUND_Y - 2 && ['punch', 'kick', 'super', 'hit', 'ko', 'burnout'].indexOf(f.state) === -1) {
+        f.vy = -21;
+        f.state = 'jump';
+        f.squashX = 0.86;
+        f.squashY = 1.18;
+      }
+    }
+
+    function tryAttack(f, type) {
+      if (!f || countdownFrames > 0 || roundOver || matchOver) return;
+      if (['punch', 'kick', 'super', 'hit', 'ko', 'burnout'].indexOf(f.state) !== -1) return;
+
+      let isComboFinisher = false;
+      let comboName = null;
+
+      if (f.y < GROUND_Y - 12 && type === 'kick') {
+        isComboFinisher = true;
+        comboName = f.data.combos.air;
+      } else {
+        if (f.comboTimer > 0) f.comboSeq.push(type);
+        else f.comboSeq = [type];
+        f.comboTimer = 46;
+        if (f.comboSeq.length >= 3) {
+          const seq = f.comboSeq.slice(-3).join('-');
+          if (seq === 'punch-punch-kick') { isComboFinisher = true; comboName = f.data.combos.ppk; f.comboSeq = []; }
+          else if (seq === 'kick-punch-kick') { isComboFinisher = true; comboName = f.data.combos.kpk; f.comboSeq = []; }
+          else if (seq === 'punch-punch-punch') { isComboFinisher = true; comboName = f.data.combos.ppp; f.comboSeq = []; }
+        }
+      }
+
+      f.state = type;
+      f.isComboFinisher = isComboFinisher;
+      f.activeComboName = comboName;
+      const speedBonus = f.data.id === 'vicesindaca' ? -4 : (f.data.stats.agilita >= 9 ? -3 : (f.data.stats.agilita <= 5 ? 2 : 0));
+      f.stateTimer = Math.max(12, (type === 'punch' ? 19 : 25) + speedBonus);
+      f.hitDone = false;
+      f.vx = f.facing * (type === 'punch' ? 9 : 11);
+      playSound(type === 'punch' ? 'pugno' : 'calcio');
+    }
+
+    function trySuper(attacker) {
+      if (!attacker || countdownFrames > 0 || roundOver || matchOver) return;
+      if (attacker.ex < 100 || ['hit', 'ko', 'super', 'burnout'].indexOf(attacker.state) !== -1) return;
+      attacker.ex = 0;
+      attacker.state = 'super';
+      attacker.stateTimer = 48;
+      attacker.superHitDone = false;
+      attacker.vx = attacker.facing * 14;
+
+      superBanner = { fighter: attacker, timer: 50 };
+      zoomFactor = 1.09;
+      shakeTimer = 24;
+      shakeMag = 14;
+      hitstop = 8;
+      playSound('super', 1.0);
+      vibrate([40, 30, 60]);
+      spawnBurst(attacker.x + attacker.facing * 70, attacker.y - 160, attacker.data.color, 30, 14);
+    }
+
+    function isTargetInFront(attacker, target, maxReach, maxVert) {
+      const dx = (target.x - attacker.x) * attacker.facing;
+      const dy = Math.abs(attacker.y - target.y);
+      return dx >= -35 && dx <= maxReach && dy <= maxVert;
+    }
+
+    function applyDamage(target, attacker, dmg, isSuper, isCombo, comboLabel) {
+      if (attacker.data.id === 'dg' && target.hp <= target.maxHp * 0.35) {
+        dmg = Math.round(dmg * 1.25);
+      }
+      if (attacker.data.id === 'gualmini' && target.hp > attacker.hp) {
+        dmg = Math.round(dmg * 1.15);
+      }
+
+      const blocking = target.state === 'block' && !isSuper;
+      if (blocking) {
+        const pazMult = attacker.data.id === 'dipendente' ? 1.4 : 1.0;
+        const pazDmg = Math.round((isCombo ? 36 : 22) * pazMult);
+        target.patience = Math.max(0, target.patience - pazDmg);
+
+        if (target.patience <= 0) {
+          target.state = 'burnout';
+          target.stateTimer = 55;
+          target.vx = -target.facing * 6;
+          vibrate([50, 40, 50]);
+          popups.push({ x: target.x, y: target.y - 265, text: 'BURNOUT!', color: '#f97316', size: 54, life: 55, maxLife: 55 });
+        } else {
+          dmg = Math.max(2, Math.round(dmg * (target.data.blockFactor || 0.22)));
+          if (target.data.id === 'sindaco' && target.hp < target.maxHp) {
+            target.hp = Math.min(target.maxHp, target.hp + 3);
+            popups.push({ x: target.x, y: target.y - 285, text: '+3 HP', color: '#34d399', size: 28, life: 28, maxLife: 28 });
+          }
+          spawnBurst(target.x - target.facing * 35, target.y - 165, '#38bdf8', 10, 6);
+          popups.push({ x: target.x, y: target.y - 245, text: 'PARATO!', color: '#38bdf8', size: 40, life: 32, maxLife: 32 });
+        }
+      } else {
+        target.state = 'hit';
+        target.stateTimer = isSuper ? 26 : (isCombo ? 20 : 13);
+        target.vx = attacker.facing * (isSuper ? 18 : (isCombo ? 14 : 10));
+        target.vy = isSuper ? -8 : (isCombo ? -6 : -3);
+        hitstop = isSuper ? 8 : (isCombo ? 6 : 3);
+        shakeTimer = isSuper ? 22 : (isCombo ? 12 : 8);
+        shakeMag = isSuper ? 15 : (isCombo ? 10 : 7);
+        vibrate(isSuper ? [50, 30, 80] : 28);
+        spawnBurst(target.x, target.y - 165, isSuper ? attacker.data.color : (isCombo ? '#fde047' : '#facc15'), isSuper ? 28 : (isCombo ? 22 : 14), isSuper ? 14 : (isCombo ? 12 : 9));
+
+        if (isCombo) comboFlash = 10;
+
+        popups.push({
+          x: target.x,
+          y: target.y - 265,
+          text: isSuper ? 'SUPER HIT!' : (comboLabel ? comboLabel : ('-' + dmg)),
+          subText: isCombo ? 'COMBO!' : null,
+          isCombo: Boolean(isCombo),
+          color: isSuper ? '#fb7185' : (isCombo ? '#fde047' : '#facc15'),
+          size: isSuper ? 60 : (isCombo ? 46 : 38),
+          life: isCombo ? 56 : 38,
+          maxLife: isCombo ? 56 : 38
+        });
+      }
+
+      target.hp = Math.max(0, target.hp - dmg);
+      const atkGain = Math.round(16 * (attacker.data.exGainMult || 1));
+      const tgtGain = Math.round(10 * (target.data.exGainMult || 1));
+      attacker.ex = Math.min(100, attacker.ex + (isSuper ? 0 : atkGain));
+      target.ex = Math.min(100, target.ex + (isSuper ? Math.round(tgtGain * 0.7) : tgtGain));
+
+      if (target.hp <= 0 && !roundOver && !matchOver) {
+        finishRound(attacker);
+      }
+    }
+
+    function finishRound(winner) {
+      roundOver = true;
+      if (!winner) {
+        popups.push({ x: LW / 2, y: 240, text: 'PAREGGIO!', color: '#38bdf8', size: 100, life: 120, maxLife: 120 });
+        nextRoundTimer = 140;
+        return;
+      }
+
+      koWinner = winner;
+      koLoser = winner === p1 ? p2 : p1;
+      koLoser.state = 'ko';
+      koLoser.vy = -8;
+      koLoser.vx = 0;
+
+      if (winner === p1) p1Wins++;
+      else p2Wins++;
+      updateRoundDots();
+
+      playSound('morte', 1.0);
+      vibrate([60, 40, 120]);
+      popups.push({ x: LW / 2, y: 240, text: 'K.O.!', color: '#fb7185', size: 120, life: 120, maxLife: 120 });
+
+      if (p1Wins >= 2 || p2Wins >= 2) {
+        matchOver = true;
+        stopMusic();
+        koModalTimer = 165;
+      } else {
+        nextRoundTimer = 145;
+      }
+    }
+
+    function updateHUD() {
+      if (!p1 || !p2) return;
+      const p1Pct = (p1.hp / p1.maxHp) * 100;
+      const p2Pct = (p2.hp / p2.maxHp) * 100;
+      document.getElementById('hud-p1-hp').style.width = p1Pct + '%';
+      document.getElementById('hud-p1-hp-trail').style.width = p1Pct + '%';
+      document.getElementById('hud-p2-hp').style.width = p2Pct + '%';
+      document.getElementById('hud-p2-hp-trail').style.width = p2Pct + '%';
+      document.getElementById('hud-p1-ex').style.width = p1.ex + '%';
+      document.getElementById('hud-p2-ex').style.width = p2.ex + '%';
+      document.getElementById('hud-p1-paz').style.width = p1.patience + '%';
+      document.getElementById('hud-p2-paz').style.width = p2.patience + '%';
+
+      const l1 = document.getElementById('hud-p1-ex-label');
+      const l2 = document.getElementById('hud-p2-ex-label');
+      const tEx = document.getElementById('touch-ex-btn');
+      if (p1.ex >= 100) { l1.textContent = 'MAX'; l1.classList.add('ex-ready-pulse'); if (tEx) tEx.classList.add('ex-ready-pulse'); }
+      else { l1.textContent = 'EX'; l1.classList.remove('ex-ready-pulse'); if (tEx) tEx.classList.remove('ex-ready-pulse'); }
+      if (p2.ex >= 100) { l2.textContent = 'MAX'; l2.classList.add('ex-ready-pulse'); }
+      else { l2.textContent = 'EX'; l2.classList.remove('ex-ready-pulse'); }
+
+      document.getElementById('hud-timer').textContent = String(Math.ceil(timer)).padStart(2, '0');
+    }
+
+    function updateCPU(cpu, opp) {
+      if (!cpu || !opp || countdownFrames > 0 || roundOver || matchOver) return;
+      const d = DIFFICULTY[cpuDifficulty] || DIFFICULTY.funzionario;
+      if (cpu.cpuAtkCooldown > 0) cpu.cpuAtkCooldown--;
+      if (cpu.cpuBlockTimer > 0) {
+        cpu.cpuBlockTimer--;
+        if (cpu.cpuBlockTimer === 0) { cpu.cpuWantBlock = false; if (cpu.state === 'block') cpu.state = 'idle'; }
+      }
+
+      const oppIsAttacking = opp.state === 'punch' || opp.state === 'kick' || opp.state === 'super';
+      const dist = Math.abs(opp.x - cpu.x);
+      const dir = opp.x >= cpu.x ? 1 : -1;
+
+      if (oppIsAttacking && dist < 270 && cpu.patience > 18) {
+        if (cpu.cpuReactTimer === 0 && !cpu.cpuWantBlock) {
+          cpu.cpuReactTimer = d.reactionMin + Math.floor(Math.random() * (d.reactionMax - d.reactionMin));
+        }
+        if (cpu.cpuReactTimer > 0) {
+          cpu.cpuReactTimer--;
+          if (cpu.cpuReactTimer === 0 && Math.random() < d.blockChance) {
+            cpu.cpuWantBlock = true;
+            cpu.cpuBlockTimer = 28;
+          }
+        }
+        if (cpu.cpuWantBlock && cpu.y >= GROUND_Y - 2) {
+          cpu.state = 'block';
+          cpu.vx = 0;
+          return;
+        }
+      } else {
+        cpu.cpuReactTimer = 0;
+        if (cpu.cpuBlockTimer === 0) cpu.cpuWantBlock = false;
+      }
+
+      if (cpu.state === 'block' && !cpu.cpuWantBlock) cpu.state = 'idle';
+
+      if (cpu.state === 'idle' || cpu.state === 'walk' || cpu.state === 'jump') {
+        const faviaBoost = (cpu.data.id === 'favia' && cpu.hp <= cpu.maxHp * 0.4) ? 1.2 : 1.0;
+        if (dist > 155) {
+          cpu.vx = dir * cpu.data.speed * d.speedMult * faviaBoost;
+          if (cpu.y >= GROUND_Y - 2) cpu.state = 'walk';
+          if (cpu.y >= GROUND_Y - 2 && Math.random() < d.jumpChance) tryJump(cpu);
+        } else {
+          cpu.vx = 0;
+          if (cpu.y >= GROUND_Y - 2) cpu.state = 'idle';
+          if (cpu.cpuAtkCooldown === 0) {
+            if (cpu.ex >= 100 && Math.random() < d.superChance) {
+              trySuper(cpu);
+            } else {
+              tryAttack(cpu, Math.random() < 0.55 ? 'punch' : 'kick');
+            }
+            cpu.cpuAtkCooldown = d.atkCooldown;
+          }
+        }
+      }
+    }
+
+    function updateFighter(f, opp, isHuman) {
+      f.animPhase += 0.12;
+      f.squashX += (1 - f.squashX) * 0.2;
+      f.squashY += (1 - f.squashY) * 0.2;
+      if (f.comboTimer > 0) f.comboTimer--;
+
+      if (f.state !== 'block' && f.state !== 'burnout') {
+        const pazRegen = f.data.id === 'prodi' ? 0.32 : 0.18;
+        f.patience = Math.min(100, f.patience + pazRegen);
+      }
+
+      if (f.state !== 'ko') f.facing = f.x <= opp.x ? 1 : -1;
+
+      if (countdownFrames > 0) { f.vx = 0; return; }
+
+      if (f.stateTimer > 0) {
+        f.stateTimer--;
+        if ((f.state === 'punch' || f.state === 'kick') && !f.hitDone && f.stateTimer <= 14) {
+          const reach = f.state === 'punch' ? 205 : 245;
+          if (isTargetInFront(f, opp, reach, 155) && opp.state !== 'ko') {
+            f.hitDone = true;
+            let dmg = f.state === 'punch' ? f.data.power : Math.round(f.data.power * 1.45);
+            if (f.isComboFinisher) dmg = Math.round(dmg * 1.38);
+            applyDamage(opp, f, dmg, false, f.isComboFinisher, f.activeComboName);
+          }
+        }
+        if (f.state === 'super' && !f.superHitDone && f.stateTimer <= 32) {
+          f.superHitDone = true;
+          if (isTargetInFront(f, opp, SUPER_REACH, 155) && opp.state !== 'ko') {
+            applyDamage(opp, f, Math.round(f.data.power * 2.5), true, false, null);
+          } else {
+            popups.push({ x: opp.x, y: opp.y - 245, text: 'SCHIVATO!', color: '#38bdf8', size: 42, life: 40, maxLife: 40 });
+          }
+        }
+
+        if (f.stateTimer === 0 && ['punch', 'kick', 'super', 'hit', 'burnout'].indexOf(f.state) !== -1) {
+          if (f.state === 'burnout') f.patience = 65;
+          f.state = f.y < GROUND_Y ? 'jump' : 'idle';
+        }
+      }
+
+      if (!roundOver && !matchOver && ['punch', 'kick', 'super', 'hit', 'ko', 'burnout'].indexOf(f.state) === -1) {
+        if (isHuman) {
+          if (input.block && f.y >= GROUND_Y - 2 && f.patience > 2) {
+            f.state = 'block';
+            f.vx *= 0.6;
+          } else {
+            let dir = 0;
+            if (input.left) dir -= 1;
+            if (input.right) dir += 1;
+            const speedMult = (f.data.id === 'favia' && f.hp <= f.maxHp * 0.4) ? 1.2 : 1.0;
+            f.vx = dir * f.data.speed * speedMult;
+            if (f.y >= GROUND_Y - 2) f.state = dir !== 0 ? 'walk' : 'idle';
+          }
+        } else {
+          updateCPU(f, opp);
+        }
+      } else {
+        f.vx *= 0.84;
+      }
+
+      f.x += f.vx;
+      f.vy += GRAVITY;
+      f.y += f.vy;
+
+      if (f.y > GROUND_Y) {
+        if (f.vy > 10) { f.squashX = 1.16; f.squashY = 0.86; }
+        f.y = GROUND_Y;
+        f.vy = 0;
+        if (f.state === 'jump') f.state = 'idle';
+      }
+      f.x = Math.max(120, Math.min(LW - 120, f.x));
+    }
+
+    function updateKoPositioning() {
+      if ((!roundOver && !matchOver) || !koWinner || !koLoser) return;
+      const targetLoserX = Math.max(KO_EDGE_MARGIN, Math.min(LW - KO_EDGE_MARGIN, koLoser.x));
+      koLoser.x += (targetLoserX - koLoser.x) * 0.14;
+      const openDir = koLoser.x < LW / 2 ? 1 : -1;
+      const desiredWinnerX = Math.max(130, Math.min(LW - 130, koLoser.x + openDir * KO_MIN_SEPARATION));
+      koWinner.x += (desiredWinnerX - koWinner.x) * 0.08;
+      koWinner.facing = koWinner.x <= koLoser.x ? 1 : -1;
+    }
+
+    function stepSimulation() {
+      if (hitstop > 0) { hitstop--; return; }
+
+      if (countdownFrames > 0) {
+        countdownFrames--;
+        if (countdownFrames === 135 && lastCountdownNum !== 3) {
+          lastCountdownNum = 3;
+          popups.push({ x: LW / 2, y: 270, text: '3', color: '#fde047', size: 130, life: 42, maxLife: 42 });
+        } else if (countdownFrames === 90 && lastCountdownNum !== 2) {
+          lastCountdownNum = 2;
+          popups.push({ x: LW / 2, y: 270, text: '2', color: '#fb923c', size: 130, life: 42, maxLife: 42 });
+        } else if (countdownFrames === 45 && lastCountdownNum !== 1) {
+          lastCountdownNum = 1;
+          popups.push({ x: LW / 2, y: 270, text: '1', color: '#fb7185', size: 130, life: 42, maxLife: 42 });
+        } else if (countdownFrames === 0) {
+          popups.push({ x: LW / 2, y: 265, text: 'FIGHT!', color: '#facc15', size: 112, life: 52, maxLife: 52 });
+          vibrate(40);
+        }
+      } else if (!roundOver && !matchOver) {
+        timerFrames++;
+        if (timerFrames >= 60) {
+          timerFrames = 0;
+          timer = Math.max(0, timer - 1);
+          if (timer === 0) {
+            if (p1.hp === p2.hp) finishRound(null);
+            else finishRound(p1.hp > p2.hp ? p1 : p2);
+          }
+        }
+      } else if (matchOver && koModalTimer > 0) {
+        koModalTimer--;
+        if (koModalTimer === 0) {
+          const lbl = document.getElementById('ko-label');
+          const winEl = document.getElementById('ko-winner');
+          const qEl = document.getElementById('ko-quote');
+          const btnNext = document.getElementById('btn-ko-next');
+
+          // Reset modalità schermata intera
+          screenKO.classList.remove('story-ending-mode');
+          screenKO.style.backgroundImage = '';
+
+          if (storyMode && koWinner === p1 && storyStageIdx < storyQueue.length - 1) {
+            // Tappa intermedia vinta
+            lbl.textContent = 'TAPPA SUPERATA!';
+            winEl.textContent = p1.data.name + ' AVANZA!';
+            qEl.textContent = '"' + p1.data.quote + '" — Prossimo avversario in arrivo!';
+            btnNext.textContent = 'PROSSIMO INCONTRO';
+          } else if (storyMode && koWinner === p1) {
+            // Finale Storia: VITTORIA
+            const endKey = storyModeType + '_win';
+            screenKO.classList.add('story-ending-mode');
+            screenKO.style.backgroundImage = "url('assets/ending_" + endKey + ".jpg')";
+            lbl.textContent = 'STORIA COMPLETATA!';
+            winEl.textContent = p1.data.name + ' TRIONFA!';
+            qEl.textContent = p1.data.storyEnding;
+            btnNext.textContent = 'GIOCA ANCORA';
+          } else if (storyMode && koWinner !== p1) {
+            // Finale Storia: SCONFITTA
+            const endKey = storyModeType + '_lose';
+            screenKO.classList.add('story-ending-mode');
+            screenKO.style.backgroundImage = "url('assets/ending_" + endKey + ".jpg')";
+            lbl.textContent = 'SCONFITTA...';
+            winEl.textContent = storyModeType === 'sindaco' ? 'I PRETENDENTI CONQUISTANO IL PALAZZO!' : 'L\'AMMINISTRAZIONE HA VINTO!';
+            qEl.textContent = storyModeType === 'sindaco'
+              ? 'La coalizione dei pretendenti entra a Palazzo d\'Accursio tra applausi, fionde e fuori onda.'
+              : 'Lo sciopero rientra: faldoni, delibere e timbri hanno avuto la meglio sulla trattativa.';
+            btnNext.textContent = 'RIGIOCA';
+          } else {
+            // Arcade
+            lbl.textContent = 'K.O.!';
+            winEl.textContent = koWinner.data.name + ' VINCE!';
+            qEl.textContent = '"' + koWinner.data.quote + '"';
+            btnNext.textContent = 'RIVINCITA';
+          }
+          screenKO.classList.remove('hidden');
+        }
+      } else if (roundOver && !matchOver && nextRoundTimer > 0) {
+        nextRoundTimer--;
+        if (nextRoundTimer === 0) {
+          roundNum++;
+          startRound();
+          return;
+        }
+      }
+
+      if (superBanner) {
+        superBanner.timer--;
+        if (superBanner.timer <= 0) superBanner = null;
+      }
+
+      updateFighter(p1, p2, true);
+      updateFighter(p2, p1, false);
+      updateKoPositioning();
+
+      particles.forEach(function (pt) { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.35; pt.life--; });
+      particles = particles.filter(function (pt) { return pt.life > 0; });
+
+      popups.forEach(function (pp) { pp.y -= 1.2; pp.life--; });
+      popups = popups.filter(function (pp) { return pp.life > 0; });
+
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 8. RENDERING
+    // =========================================================================
+    function drawArena() {
+      const aObj = arenaImages[chosenArenaId];
+      if (aObj && aObj.loaded) {
+        const img = aObj.img;
+        const scale = Math.max(LW / img.width, LH / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, (LW - w) / 2, (LH - h) / 2, w, h);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, LH);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(0.65, '#334155'); g.addColorStop(1, '#1e293b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, LW, LH);
+      }
+      const vig = ctx.createRadialGradient(LW / 2, LH / 2, 260, LW / 2, LH / 2, 820);
+      vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.38)');
+      ctx.fillStyle = vig; ctx.fillRect(0, 0, LW, LH);
+    }
+
+    function drawFighter(f) {
+      if (!ctx || !f) return;
+      const airRatio = Math.max(0.35, 1 - (GROUND_Y - f.y) / 360);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(f.x, GROUND_Y + 8, 95 * f.data.widthScale * airRatio, 20 * airRatio, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(f.x, f.y);
+
+      let offsetY = 0, rot = 0, scaleX = f.facing * f.squashX, scaleY = f.squashY;
+      if (f.state === 'idle') { offsetY = Math.sin(f.animPhase) * 3.5; scaleY *= 1 + Math.sin(f.animPhase) * 0.018; }
+      else if (f.state === 'walk') { offsetY = -Math.abs(Math.sin(f.animPhase * 2.2)) * 12; rot = Math.sin(f.animPhase * 2.2) * 0.05; }
+      else if (f.state === 'block') { scaleX *= 0.94; scaleY *= 0.94; rot = -f.facing * 0.05; }
+      else if (f.state === 'super') { scaleX *= 1.1; scaleY *= 1.1; }
+      else if (f.state === 'hit') { rot = -f.facing * 0.16; ctx.translate(-f.facing * 12, 0); }
+      else if (f.state === 'burnout') { rot = -f.facing * 0.22; offsetY = 8; }
+      else if (f.state === 'ko') {
+        const koLoaded = spriteCache[f.data.id] && spriteCache[f.data.id].ko && spriteCache[f.data.id].ko.loaded;
+        if (koLoaded) { scaleX = 1.0; scaleY = 1.0; offsetY = 12; }
+        else { ctx.translate(0, -34); rot = -f.facing * (Math.PI / 2); }
+      }
+
+      ctx.translate(0, offsetY);
+      ctx.rotate(rot);
+      ctx.scale(scaleX, scaleY);
+
+      const useComboPose = f.isComboFinisher && (f.state === 'punch' || f.state === 'kick');
+      const sObj = getSpriteForState(f.data.id, f.state, useComboPose);
+      if (sObj && sObj.loaded) {
+        const img = sObj.img;
+        const aspect = img.width / img.height;
+        const isKoPose = f.state === 'ko' && spriteCache[f.data.id] && spriteCache[f.data.id].ko && spriteCache[f.data.id].ko.loaded;
+        const heightMult = f.data.id === 'dg'
+          ? 1.04
+          : (f.data.id === 'sindaco' && (useComboPose || f.state !== 'punch') ? 1.18 : 1.0);
+        const isNewKo = ['prodi', 'favia', 'gualmini'].indexOf(f.data.id) !== -1;
+        const koMult = isNewKo ? 1.15 : 0.78;
+        const drawH = isKoPose ? SPRITE_H * koMult : SPRITE_H * heightMult;
+        const drawW = drawH * aspect;
+        const koYOffset = isKoPose ? (isNewKo ? 110 : 14) : 14;
+        ctx.drawImage(img, -drawW / 2, -drawH + koYOffset, drawW, drawH);
+      } else {
+        const bw = 96 * f.data.widthScale;
+        ctx.fillStyle = f.data.color; ctx.strokeStyle = '#000'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.roundRect(-bw / 2, -230, bw, 220, 26); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(0, -265, 36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = '900 18px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(f.data.name, 0, -120);
+      }
+
+      if (useComboPose) {
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(40, -170, 125, -Math.PI * 0.45, Math.PI * 0.35);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (f.state === 'block') {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(38, -160, 95, -Math.PI * 0.4, Math.PI * 0.4); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSuperBanner() {
+      if (!ctx || !superBanner) return;
+      const f = superBanner.fighter;
+      ctx.save();
+      ctx.translate(LW / 2, 185);
+      ctx.rotate(-0.02);
+      ctx.fillStyle = f.data.color; ctx.strokeStyle = '#000'; ctx.lineWidth = 8;
+      ctx.fillRect(-LW, -56, LW * 2, 112); ctx.strokeRect(-LW, -56, LW * 2, 112);
+
+      ctx.textAlign = 'center'; ctx.font = '900 54px system-ui, sans-serif'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeText(f.data.superName, 0, 2);
+      ctx.fillStyle = '#fff'; ctx.fillText(f.data.superName, 0, 2);
+
+      ctx.font = '800 24px system-ui, sans-serif'; ctx.lineWidth = 5;
+      ctx.strokeText(f.data.quote, 0, 40); ctx.fillStyle = '#fef08a'; ctx.fillText(f.data.quote, 0, 40);
+      ctx.restore();
+    }
+
+    function drawScene() {
+      if (!ctx) return;
+      ctx.save();
+      zoomFactor += (1.0 - zoomFactor) * 0.08;
+      if (zoomFactor > 1.001) {
+        ctx.translate(LW / 2, LH / 2); ctx.scale(zoomFactor, zoomFactor); ctx.translate(-LW / 2, -LH / 2);
+      }
+      if (shakeTimer > 0) {
+        shakeTimer--;
+        ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+      }
+
+      drawArena();
+      if (superBanner) { ctx.fillStyle = 'rgba(0, 0, 0, 0.42)'; ctx.fillRect(0, 0, LW, LH); }
+
+      if ((roundOver || matchOver) && koWinner && koLoser) {
+        drawFighter(koWinner); drawFighter(koLoser);
+      } else {
+        drawFighter(p2); drawFighter(p1);
+      }
+
+      if (superBanner) drawSuperBanner();
+
+      particles.forEach(function (pt) {
+        ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      });
+
+      popups.forEach(function (pp) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+
+        if (pp.isCombo) {
+          ctx.translate(pp.x, pp.y);
+          ctx.rotate(-0.04);
+          ctx.font = '900 ' + pp.size + 'px system-ui, sans-serif';
+          const tw = Math.max(220, ctx.measureText(pp.text).width + 44);
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.roundRect(-tw / 2, -46, tw, 68, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.font = '900 20px system-ui, sans-serif';
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 5;
+          ctx.strokeText(pp.subText || 'COMBO!', 0, -24);
+          ctx.fillStyle = '#fb923c';
+          ctx.fillText(pp.subText || 'COMBO!', 0, -24);
+
+          ctx.font = '900 ' + Math.round(pp.size * 0.72) + 'px system-ui, sans-serif';
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 7;
+          ctx.strokeText(pp.text, 0, 10);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(pp.text, 0, 10);
+        } else {
+          ctx.font = '900 ' + pp.size + 'px system-ui, sans-serif';
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = Math.max(4, pp.size * 0.12);
+          ctx.strokeText(pp.text, pp.x, pp.y);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, pp.x, pp.y);
+        }
+        ctx.restore();
+      });
+
+      if (comboFlash > 0) {
+        comboFlash--;
+        ctx.fillStyle = 'rgba(253, 224, 71, ' + (comboFlash * 0.022) + ')';
+        ctx.fillRect(0, 0, LW, LH);
+      }
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      if (!running) return;
+      requestAnimationFrame(loop);
+      if (paused) return;
+
+      accumulator += Math.min(100, now - lastTs);
+      lastTs = now;
+      while (accumulator >= FRAME_TIME) {
+        stepSimulation();
+        accumulator -= FRAME_TIME;
+      }
+      drawScene();
+    }
+
+    // =========================================================================
+    // 9. INPUT
+    // =========================================================================
+    function triggerPlayerAction(act) {
+      if (!running || paused || countdownFrames > 0 || roundOver || matchOver || !p1) return;
+      if (act === 'jump') tryJump(p1);
+      if (act === 'punch') tryAttack(p1, 'punch');
+      if (act === 'kick') tryAttack(p1, 'kick');
+      if (act === 'special') trySuper(p1);
+    }
+
+    window.addEventListener('blur', function () {
+      input.left = input.right = input.up = input.block = false;
+    });
+
+    window.addEventListener('keydown', function (e) {
+      const k = e.key.toLowerCase();
+      if (k === 'p' || k === 'escape') {
+        if (running && !matchOver) { e.preventDefault(); togglePause(); }
+        return;
+      }
+      if (e.repeat && ['a', 'd', 'arrowleft', 'arrowright', 's', 'arrowdown', 'l', 'c'].indexOf(k) === -1) return;
+
+      if (!running && !document.getElementById('screen-title').classList.contains('hidden')) {
+        if (k === 'enter' || k === ' ') { e.preventDefault(); enterModeSelectFromTitle(); }
+        return;
+      }
+
+      if (!running && screenSelect && !screenSelect.classList.contains('hidden')) {
+        if (k === 'arrowleft' || k === 'a') { e.preventDefault(); shiftCarousel(-1); }
+        if (k === 'arrowright' || k === 'd') { e.preventDefault(); shiftCarousel(1); }
+        if (k === 'enter' || k === ' ') { e.preventDefault(); assignCurrentFighter(); }
+        return;
+      }
+
+      if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ', 'enter'].indexOf(k) !== -1) e.preventDefault();
+      if (k === 'a' || k === 'arrowleft') input.left = true;
+      if (k === 'd' || k === 'arrowright') input.right = true;
+      if (k === 'w' || k === 'arrowup') { if (!input.up) triggerPlayerAction('jump'); input.up = true; }
+      if (k === 's' || k === 'arrowdown' || k === 'l' || k === 'c') input.block = true;
+      if (k === 'j' || k === 'z') triggerPlayerAction('punch');
+      if (k === 'k' || k === 'x') triggerPlayerAction('kick');
+      if (k === 'u' || k === ' ' || k === 'enter') triggerPlayerAction('special');
+    });
+
+    window.addEventListener('keyup', function (e) {
+      const k = e.key.toLowerCase();
+      if (k === 'a' || k === 'arrowleft') input.left = false;
+      if (k === 'd' || k === 'arrowright') input.right = false;
+      if (k === 'w' || k === 'arrowup') input.up = false;
+      if (k === 's' || k === 'arrowdown' || k === 'l' || k === 'c') input.block = false;
+    });
+
+    function setupPointerControls() {
+      const dpad = document.getElementById('dpad-group');
+      const clearDpad = function () {
+        input.left = false; input.right = false;
+        dpad.querySelectorAll('.touch-btn').forEach(function (b) { b.classList.remove('is-down'); });
+      };
+      const handleDpadPoint = function (e) {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const btn = el ? el.closest('[data-ctrl]') : null;
+        clearDpad();
+        if (!btn) return;
+        btn.classList.add('is-down');
+        const ctrl = btn.getAttribute('data-ctrl');
+        if (ctrl === 'left') input.left = true;
+        if (ctrl === 'right') input.right = true;
+        if (ctrl === 'up' && e.type === 'pointerdown') triggerPlayerAction('jump');
+      };
+      if (dpad) {
+        dpad.addEventListener('pointerdown', function (e) { e.preventDefault(); initAudioContext(); dpad.setPointerCapture(e.pointerId); handleDpadPoint(e); });
+        dpad.addEventListener('pointermove', function (e) { if (e.buttons > 0 || e.pointerType === 'touch') handleDpadPoint(e); });
+        dpad.addEventListener('pointerup', clearDpad);
+        dpad.addEventListener('pointercancel', clearDpad);
+      }
+
+      const actions = document.getElementById('actions-group');
+      if (actions) {
+        actions.querySelectorAll('[data-ctrl]').forEach(function (btn) {
+          const ctrl = btn.getAttribute('data-ctrl');
+          btn.addEventListener('pointerdown', function (e) {
+            e.preventDefault(); initAudioContext(); btn.classList.add('is-down');
+            if (ctrl === 'block') input.block = true;
+            else triggerPlayerAction(ctrl);
+          });
+          const end = function () {
+            btn.classList.remove('is-down');
+            if (ctrl === 'block') input.block = false;
+          };
+          btn.addEventListener('pointerup', end);
+          btn.addEventListener('pointercancel', end);
+          btn.addEventListener('pointerleave', end);
+        });
+      }
+    }
+
+    function initApp() {
+      updateAudioToggleUI();
+      updatePickButtons();
+      setupPointerControls();
+      preloadAllAssets();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+    else initApp();
+  </script>
+  <div id="rotate-msg">
+    <div>↻</div>
+    <p>Ruota il telefono in orizzontale per giocare a <strong>SÒCC'MEL KOMBAT</strong></p>
+  </div>
+</body>
+</html>
