@@ -96,13 +96,17 @@
   }
 
   /* --- 2. Schermata selezione personaggio (compatta, zero scroll) --- */
-  #screen-select {
+  /* Rimosso display: flex !important per non sovrascrivere il display: none quando è nascosta */
+  #screen-select:not(.hidden) {
     padding: 4px 10px !important;
     height: 100dvh !important;
     box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
     overflow-y: auto !important;
+  }
+
+  /* Assicura che la schermata iniziale resti opaca e sopra tutto */
+  #screen-title, .title-screen {
+    z-index: 50 !important;
   }
 
   header, .top-bar, .select-header {
@@ -112,44 +116,46 @@
   }
 
   .char-card, .fighter-card, .select-card, .character-panel {
-    padding: 6px 10px !important;
-    gap: 6px !important;
+    padding: 5px 10px !important;
+    gap: 5px !important;
   }
 
   .char-info, .fighter-info, .select-details {
-    gap: 3px !important;
+    gap: 2px !important;
   }
 
   .char-name, .fighter-name {
-    font-size: 1rem !important;
+    font-size: 0.95rem !important;
+    line-height: 1.1 !important;
     margin: 0 !important;
   }
 
   .char-role, .char-desc, .char-passive {
-    font-size: 0.68rem !important;
-    line-height: 1.15 !important;
-    padding: 3px 6px !important;
+    font-size: 0.65rem !important;
+    line-height: 1.1 !important;
+    padding: 2px 6px !important;
     margin: 0 !important;
   }
 
   .stat-row, .stats {
-    gap: 2px !important;
-    font-size: 0.68rem !important;
+    gap: 1px !important;
+    font-size: 0.65rem !important;
     margin: 0 !important;
   }
 
   .moves-grid, .combo-list {
-    gap: 3px !important;
+    gap: 2px !important;
   }
 
   .move-item, .combo-item {
-    padding: 3px 6px !important;
-    font-size: 0.65rem !important;
+    padding: 2px 5px !important;
+    font-size: 0.62rem !important;
+    line-height: 1.1 !important;
   }
 
   button#btn-select-char, .btn-select, .select-btn {
-    padding: 5px 10px !important;
-    font-size: 0.78rem !important;
+    padding: 4px 10px !important;
+    font-size: 0.75rem !important;
     margin-top: 2px !important;
   }
 }
