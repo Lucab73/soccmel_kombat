@@ -1474,7 +1474,6 @@
       const entry = { img: new Image(), loaded: false, failed: false };
       entry.img.onload = function () {
   entry.trim = computeTrimBox(entry.img);
-  console.log('TRIM:', src, entry.trim); // <--- ti dice se funziona o se restituisce null
   entry.loaded = true;
   updateLoadBar();
 };
@@ -2407,7 +2406,7 @@
         const srcH = trim ? trim.h : img.height;
         const aspect = srcW / srcH;
 
-        const drawH = isKoPose ? SPRITE_H * 0.55 : SPRITE_H;
+        const drawH = isKoPose ? SPRITE_H * 0.78 : SPRITE_H;
         const drawW = drawH * aspect;
         const yOffset = isKoPose ? 22 : 14;
 
