@@ -1473,10 +1473,11 @@
       totalAssets++;
       const entry = { img: new Image(), loaded: false, failed: false };
       entry.img.onload = function () {
-        entry.trim = computeTrimBox(entry.img);
-        entry.loaded = true;
-        updateLoadBar();
-      };
+  entry.trim = computeTrimBox(entry.img);
+  console.log('TRIM:', src, entry.trim); // <--- ti dice se funziona o se restituisce null
+  entry.loaded = true;
+  updateLoadBar();
+};
       entry.img.onerror = function () { entry.failed = true; updateLoadBar(); };
       try { entry.img.src = src; } catch (e) { entry.failed = true; updateLoadBar(); }
       return entry;
