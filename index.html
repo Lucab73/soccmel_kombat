@@ -562,11 +562,13 @@
       box-shadow: 0 8px 0 #000;
       overflow: hidden;
     }
-    .showcase-visual {
+   .showcase-visual {
       position: relative;
       display: flex;
+      flex-direction: column; /* impila immagine sopra e pulsante sotto */
       align-items: center;
       justify-content: center;
+      gap: 6px;
       background: radial-gradient(circle at center, rgba(30, 41, 59, 0.7) 0%, rgba(2, 6, 23, 0.92) 100%);
       border: 2px solid #1e293b;
       border-radius: 16px;
@@ -574,7 +576,17 @@
       min-height: 0;
       padding: 10px;
     }
-    .showcase-visual img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .showcase-visual img {
+      width: 100%;
+      flex: 1;       /* occupa lo spazio rimasto sopra il pulsante */
+      min-height: 0; /* impedisce all'immagine di spingere fuori il pulsante */
+      object-fit: contain;
+      display: block;
+    }
+    .showcase-visual .info-footer {
+      width: 100%;
+      flex-shrink: 0; /* tiene il pulsante sempre visibile e non schiacciato */
+    }
     .showcase-fallback {
       width: 110px;
       height: 110px;
@@ -997,10 +1009,13 @@
           <button type="button" class="nav-arrow" onclick="shiftCarousel(-1)" aria-label="Precedente">◄</button>
           <div id="showcase-card">
             <div class="showcase-visual">
-              <div id="showcase-badges" class="showcase-badges"></div>
-              <img id="showcase-img" src="" alt="" />
-              <div id="showcase-fallback" class="showcase-fallback"></div>
-            </div>
+  <div id="showcase-badges" class="showcase-badges"></div>
+  <img id="showcase-img" src="" alt="" />
+  <div id="showcase-fallback" class="showcase-fallback"></div>
+  <div class="info-footer">
+    <button id="btn-assign-fighter" type="button" onclick="assignCurrentFighter()" class="ui-btn btn-cyan" style="width:100%;font-size:13px;padding:7px 12px">SELEZIONA COME P1</button>
+  </div>
+</div>
             <div class="showcase-info">
               <div class="info-header">
                 <h2 id="info-name" class="info-name">IL DG</h2>
@@ -1027,10 +1042,7 @@
                 </div>
               </div>
               <div id="combos-box" class="combos-box"></div>
-              <div class="info-footer">
-                <button id="btn-assign-fighter" type="button" onclick="assignCurrentFighter()" class="ui-btn btn-cyan" style="width:100%;font-size:13px;padding:7px 12px">SELEZIONA COME P1</button>
               </div>
-            </div>
           </div>
           <button type="button" class="nav-arrow" onclick="shiftCarousel(1)" aria-label="Successivo">►</button>
         </div>
