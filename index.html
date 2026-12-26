@@ -40,7 +40,7 @@
       background: linear-gradient(to top, rgba(2, 6, 23, 0.96) 0%, rgba(15, 23, 42, 0.86) 100%);
       padding: 18px 28px 22px;
     }
-    /* Adattamento compatto su smartphone in orizzontale (sia finale che selezione) */
+/* Adattamento compatto su smartphone in orizzontale (sia finale che selezione) */
 @media (max-height: 520px), (max-width: 900px) {
   body, html {
     height: 100dvh;
@@ -94,6 +94,65 @@
     padding: 7px 14px;
     font-size: 0.8rem;
   }
+
+  /* --- 2. Schermata selezione personaggio (compatta, zero scroll) --- */
+  #screen-select {
+    padding: 4px 10px !important;
+    height: 100dvh !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+  }
+
+  header, .top-bar, .select-header {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .char-card, .fighter-card, .select-card, .character-panel {
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+
+  .char-info, .fighter-info, .select-details {
+    gap: 3px !important;
+  }
+
+  .char-name, .fighter-name {
+    font-size: 1rem !important;
+    margin: 0 !important;
+  }
+
+  .char-role, .char-desc, .char-passive {
+    font-size: 0.68rem !important;
+    line-height: 1.15 !important;
+    padding: 3px 6px !important;
+    margin: 0 !important;
+  }
+
+  .stat-row, .stats {
+    gap: 2px !important;
+    font-size: 0.68rem !important;
+    margin: 0 !important;
+  }
+
+  .moves-grid, .combo-list {
+    gap: 3px !important;
+  }
+
+  .move-item, .combo-item {
+    padding: 3px 6px !important;
+    font-size: 0.65rem !important;
+  }
+
+  button#btn-select-char, .btn-select, .select-btn {
+    padding: 5px 10px !important;
+    font-size: 0.78rem !important;
+    margin-top: 2px !important;
+  }
+}
 
   /* --- 2. Schermata iniziale e selezione personaggio --- */
   #screen-select {
@@ -1817,17 +1876,26 @@
     // 6. NAVIGATION, STORY MODE & PAUSE
     // =========================================================================
     function tryFullscreenAndLock() {
-      try {
-        const el = document.documentElement;
-        if (el.requestFullscreen && window.innerWidth < 920) {
-          el.requestFullscreen().then(function () {
-            if (screen.orientation && screen.orientation.lock) {
-              screen.orientation.lock('landscape').catch(function () {});
-            }
-          }).catch(function () {});
-        }
-      } catch (e) {}
+  try {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    // Se l'app è installata sulla home, non chiamiamo requestFullscreen (evita il banner Android)
+    if (isStandalone) {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(function () {});
+      }
+      return;
     }
+
+    const el = document.documentElement;
+    if (el.requestFullscreen && window.innerWidth < 920) {
+      el.requestFullscreen().then(function () {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(function () {});
+        }
+      }).catch(function () {});
+    }
+  } catch (e) {}
+}
 
     function loadCombatAudioIfNeeded() {
       if (USE_WEB_AUDIO && !audioBuffers.intro) {
